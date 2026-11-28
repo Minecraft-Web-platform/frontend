@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { statesService } from '../../services/states.service';
 
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../../shared/hooks/use-toast.hook';
 import './TerritoriesList.scss';
 
 interface ITerritoryItem {
@@ -24,6 +25,7 @@ export const TerritoriesList: React.FC<TerritoriesListProps> = ({ ownerType, own
   const [territories, setTerritories] = useState<ITerritoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const { t } = useTranslation('states');
+  const toast = useToast();
 
   const fetchTerritories = async () => {
     setLoading(true);
@@ -51,7 +53,7 @@ export const TerritoriesList: React.FC<TerritoriesListProps> = ({ ownerType, own
       await statesService.deleteTerritoryWeb(id);
       fetchTerritories();
     } catch (e) {
-      alert(t('territories.errors.delete'));
+      toast.error(t('territories.errors.delete'));
       console.error(e);
     }
   };
@@ -61,7 +63,7 @@ export const TerritoriesList: React.FC<TerritoriesListProps> = ({ ownerType, own
       await statesService.toggleTerritoryVisibility(id, !currentHidden);
       fetchTerritories();
     } catch (e) {
-      alert(t('territories.errors.visibility'));
+      toast.error(t('territories.errors.visibility'));
       console.error(e);
     }
   };

@@ -8,6 +8,7 @@ import { getMinecraftItemInfo } from '../constants/minecraft-items';
 import { economyService } from '../services/economy.service';
 import useAuthStore from '../../../store/auth.store';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { AxiosError } from 'axios';
 import './PropertyDetailPage.scss';
 import { useShallow } from 'zustand/react/shallow';
@@ -15,6 +16,7 @@ import { useShallow } from 'zustand/react/shallow';
 
 export const PropertyDetailPage: React.FC = () => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { data: property, isLoading, mutate } = useProperty(id);
@@ -74,11 +76,11 @@ export const PropertyDetailPage: React.FC = () => {
         newOwnerType: 'personal', // Defaults to personal buy for now
         newOwnerId: myUuid, // For personal it's user's UUID
       });
-      alert(t('properties.buySuccess'));
+      toast.success(t('properties.buySuccess'));
       mutate();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert((err as AxiosError<{message?: string}>).response?.data?.message || t('properties.createModal.error'));
+      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || t('properties.createModal.error'));
     } finally {
       setActionLoading(false);
     }
@@ -89,11 +91,11 @@ export const PropertyDetailPage: React.FC = () => {
     try {
       setActionLoading(true);
       await economyService.cancelListing(property.id);
-      alert(t('properties.delistSuccess'));
+      toast.success(t('properties.delistSuccess'));
       mutate();
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert((err as AxiosError<{message?: string}>).response?.data?.message || t('properties.delistError'));
+      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || t('properties.delistError'));
     } finally {
       setActionLoading(false);
     }
@@ -280,7 +282,7 @@ export const PropertyDetailPage: React.FC = () => {
             )}
 
             {isOwner && (
-              <button className="button button--secondary" onClick={() => alert(t('properties.editUnavailable'))}>
+              <button className="button button--secondary" onClick={() => toast.info(t('properties.editUnavailable'))}>
                 <Edit2 size={18} style={{ marginRight: '8px' }} />
                 {t('properties.editBtn')}
               </button>

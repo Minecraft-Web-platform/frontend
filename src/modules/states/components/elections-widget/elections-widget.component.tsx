@@ -1,8 +1,8 @@
-import {  } from 'axios';
 import { FC, useState } from 'react';
 import './elections-widget.component.scss';
 import { IElection } from '../../types/states.types';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../../shared/hooks/use-toast.hook';
 
 interface ElectionsWidgetProps {
   election: IElection;
@@ -19,6 +19,7 @@ const ElectionsWidget: FC<ElectionsWidgetProps> = ({
   const [programText, setProgramText] = useState('');
   const [loading, setLoading] = useState(false);
   const { t } = useTranslation('states');
+  const toast = useToast();
 
   const candidates = election.candidates || [];
   const totalVotes = candidates.reduce((sum, c) => sum + (c.votesCount || 0), 0);
@@ -33,7 +34,7 @@ const ElectionsWidget: FC<ElectionsWidgetProps> = ({
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
-      alert(t('elections.errors.nominate'));
+      toast.error(t('elections.errors.nominate'));
     } finally {
       setLoading(false);
     }
@@ -45,7 +46,7 @@ const ElectionsWidget: FC<ElectionsWidgetProps> = ({
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
-      alert(t('elections.errors.vote'));
+      toast.error(t('elections.errors.vote'));
     }
   };
 

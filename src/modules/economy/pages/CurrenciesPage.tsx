@@ -4,6 +4,7 @@ import { ICurrency } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import { CurrencyCard } from '../components/CurrencyCard';
 import { useMe } from '../../../shared/hooks/use-me.hook';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { statesService, IState } from '../../states';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import '../economy-shared.scss';
@@ -12,6 +13,7 @@ export const CurrenciesPage: React.FC<{ embedded?: boolean }> = ({
   embedded = false,
 }) => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const [currencies, setCurrencies] = useState<ICurrency[]>([]);
   const [states, setStates] = useState<IState[]>([]);
   const { data: me } = useMe();
@@ -48,7 +50,7 @@ export const CurrenciesPage: React.FC<{ embedded?: boolean }> = ({
   const handleIssueSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!issueCurrencyId || !issueAmount || parseFloat(issueAmount) <= 0) {
-      alert(t('currencies.emissionModal.invalidAmount'));
+      toast.warning(t('currencies.emissionModal.invalidAmount'));
       return;
     }
     try {
@@ -60,7 +62,7 @@ export const CurrenciesPage: React.FC<{ embedded?: boolean }> = ({
       loadCurrencies();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.message || t('currencies.emissionModal.error'));
+      toast.error(err?.message || t('currencies.emissionModal.error'));
     }
   };
 

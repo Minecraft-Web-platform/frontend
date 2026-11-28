@@ -8,11 +8,13 @@ import SettlementCard from '../../components/settlement-card/settlement-card.com
 import { ImageUploader } from '../../../../shared/ui/image-uploader/ImageUploader';
 import { MapColorPicker } from '../../components/map-color-picker/MapColorPicker';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
+import { useToast } from '../../../../shared/hooks/use-toast.hook';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 
 
 const SettlementsListPage: FC = () => {
+  const toast = useToast();
   const [searchParams] = useSearchParams();
   const [settlements, setSettlements] = useState<ISettlement[]>([]);
   const [states, setStates] = useState<IState[]>([]);
@@ -96,7 +98,7 @@ const SettlementsListPage: FC = () => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
-      alert(t('settlementsList.errors.create'));
+      toast.error(t('settlementsList.errors.create'));
     } finally {
       setCreating(false);
     }

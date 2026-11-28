@@ -16,6 +16,7 @@ import StreetsManager from '../../components/streets-manager/streets-manager.com
 import { TerritoriesList } from '../../components/territories-list/TerritoriesList';
 import useAuthStore from '../../../../store/auth.store';
 import { useMe } from '../../../../shared/hooks/use-me.hook';
+import { useToast } from '../../../../shared/hooks/use-toast.hook';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
 import { useTranslation } from 'react-i18next';
 
@@ -32,6 +33,7 @@ const SettlementDetailPage: FC = () => {
   const [showEditModal, setShowEditModal] = useState(false);
   const [applying, setApplying] = useState(false);
   const { t } = useTranslation('states');
+  const toast = useToast();
 
   const isAdmin = useAuthStore(state => state.isAdmin);
   const { data: me } = useMe();
@@ -87,13 +89,13 @@ const SettlementDetailPage: FC = () => {
     setApplying(true);
     try {
       await statesService.createRequest(id, { settlementId: id });
-      alert(t('settlementDetail.alerts.applySuccess'));
+      toast.success(t('settlementDetail.alerts.applySuccess'));
       await loadData();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
       const msg = err?.response?.data?.message || t('settlementDetail.alerts.applyError');
-      alert(msg);
+      toast.error(msg);
     } finally {
       setApplying(false);
     }
@@ -105,13 +107,13 @@ const SettlementDetailPage: FC = () => {
     setApplying(true);
     try {
       await statesService.leaveSettlement(id);
-      alert(t('settlementDetail.alerts.leaveSuccess'));
+      toast.success(t('settlementDetail.alerts.leaveSuccess'));
       await loadData();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
       const msg = err?.response?.data?.message || t('settlementDetail.alerts.leaveError');
-      alert(msg);
+      toast.error(msg);
     } finally {
       setApplying(false);
     }
@@ -138,7 +140,7 @@ const SettlementDetailPage: FC = () => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
-      alert(err?.response?.data?.message || t('settlementDetail.alerts.deleteError'));
+      toast.error(err?.response?.data?.message || t('settlementDetail.alerts.deleteError'));
     }
   };
 
@@ -151,7 +153,7 @@ const SettlementDetailPage: FC = () => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
-      alert(err?.response?.data?.message || t('settlementDetail.alerts.resignError'));
+      toast.error(err?.response?.data?.message || t('settlementDetail.alerts.resignError'));
     }
   };
 
@@ -160,12 +162,12 @@ const SettlementDetailPage: FC = () => {
     if (!window.confirm(t('settlementDetail.alerts.confirmCapital'))) return;
     try {
       await statesService.setCapital(id);
-      alert(t('settlementDetail.alerts.capitalSuccess'));
+      toast.success(t('settlementDetail.alerts.capitalSuccess'));
       await loadData();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
-      alert(err?.response?.data?.message || t('settlementDetail.alerts.capitalError'));
+      toast.error(err?.response?.data?.message || t('settlementDetail.alerts.capitalError'));
     }
   };
 

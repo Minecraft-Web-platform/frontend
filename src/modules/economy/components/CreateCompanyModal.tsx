@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { economyService } from '../services/economy.service';
 import { ImageUploader } from '../../../shared/ui/image-uploader/ImageUploader';
 import { IState, ISettlement } from '../../states';
@@ -23,6 +24,7 @@ export const CreateCompanyModal: React.FC<CreateCompanyModalProps> = ({
   onSuccess,
 }) => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
@@ -33,7 +35,7 @@ export const CreateCompanyModal: React.FC<CreateCompanyModalProps> = ({
   const handleCreateCompany = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!name) {
-      alert(t('companies.createModal.nameRequiredAlert'));
+      toast.warning(t('companies.createModal.nameRequiredAlert'));
       return;
     }
     try {
@@ -49,7 +51,7 @@ export const CreateCompanyModal: React.FC<CreateCompanyModalProps> = ({
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       const msg = err?.response?.data?.message || err?.message || t('companies.createModal.error');
-      alert(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }

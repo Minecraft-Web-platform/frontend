@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { economyService } from '../services/economy.service';
 import { IState } from '../../states';
 
@@ -17,6 +18,7 @@ export const IpoModal: React.FC<IpoModalProps> = ({
   onSuccess,
 }) => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const [totalShares, setTotalShares] = useState('1000');
   const [initialPrice, setInitialPrice] = useState('10.0');
   const [ipoExchangeStateId, setIpoExchangeStateId] = useState('');
@@ -25,7 +27,7 @@ export const IpoModal: React.FC<IpoModalProps> = ({
   const handleIpoSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!ipoExchangeStateId) {
-      alert(t('exchangeModals.ipo.selectExchangeAlert'));
+      toast.warning(t('exchangeModals.ipo.selectExchangeAlert'));
       return;
     }
     try {
@@ -38,7 +40,7 @@ export const IpoModal: React.FC<IpoModalProps> = ({
       onSuccess();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.response?.data?.message || err?.message || t('exchangeModals.ipo.error'));
+      toast.error(err?.response?.data?.message || err?.message || t('exchangeModals.ipo.error'));
     } finally {
       setLoading(false);
     }

@@ -5,6 +5,7 @@ import { CompanyCard } from '../components/CompanyCard';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import useAuthStore from '../../../store/auth.store';
 import { useMe } from '../../../shared/hooks/use-me.hook';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { profileService } from '../../profile/services/profile.service';
 import { ISettlement } from '../../states';
 import { useAllCompanies, useStates, useCurrencies } from '../hooks/useEconomyData';
@@ -21,6 +22,7 @@ export const CompaniesListPage: React.FC<{ embedded?: boolean }> = ({
   embedded = false,
 }) => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const navigate = useNavigate();
   const { isAuthenticated, accessToken } = useAuthStore(useShallow(state => ({ isAuthenticated: state.isAuthenticated, accessToken: state.accessToken })));
   const { data: cachedMe } = useMe();
@@ -50,7 +52,7 @@ export const CompaniesListPage: React.FC<{ embedded?: boolean }> = ({
 
   const handleOpenCreateModal = async () => {
     if (!isAuthenticated) {
-      alert(t('companies.authRequired'));
+      toast.warning(t('companies.authRequired'));
       return;
     }
     try {
@@ -59,11 +61,11 @@ export const CompaniesListPage: React.FC<{ embedded?: boolean }> = ({
         statesService.getSettlements().catch(() => [] as ISettlement[]),
       ]);
       if (!me.emailIsConfirmed) {
-        alert(t('companies.emailRequired'));
+        toast.warning(t('companies.emailRequired'));
         return;
       }
       if (!me.settlementId && !me.stateId) {
-        alert(t('companies.citizenshipRequired'));
+        toast.warning(t('companies.citizenshipRequired'));
         return;
       }
       let userStateId = me.stateId || '';
@@ -80,7 +82,7 @@ export const CompaniesListPage: React.FC<{ embedded?: boolean }> = ({
       setShowCreateModal(true);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(t('companies.statusCheckError', { error: err?.message || '' }));
+      toast.error(t('companies.statusCheckError', { error: err?.message || '' }));
     }
   };
 

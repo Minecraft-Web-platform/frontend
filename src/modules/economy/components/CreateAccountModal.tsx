@@ -1,6 +1,6 @@
-import {  } from 'axios';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { AccountType, ICurrency } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import { IState } from '../../states';
@@ -21,6 +21,7 @@ export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({
   onSuccess,
 }) => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const [newAccType] = useState<AccountType>('personal');
   const [newAccCurrency, setNewAccCurrency] = useState(currencies.length > 0 ? currencies[0].code : '');
   const [loading, setLoading] = useState(false);
@@ -28,7 +29,7 @@ export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({
   const handleCreateAccount = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newAccCurrency) {
-      alert(t('createAccountModal.selectCurrencyAlert'));
+      toast.warning(t('createAccountModal.selectCurrencyAlert'));
       return;
     }
     try {
@@ -40,7 +41,7 @@ export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({
       onSuccess();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.message || t('createAccountModal.error'));
+      toast.error(err?.message || t('createAccountModal.error'));
     } finally {
       setLoading(false);
     }

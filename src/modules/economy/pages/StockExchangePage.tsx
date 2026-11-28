@@ -1,8 +1,8 @@
-import {  } from 'axios';
 import React, { useEffect, useState } from 'react';
 import { economyService } from '../services/economy.service';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import useAuthStore from '../../../store/auth.store';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { ChangePriceModal } from '../components/ChangePriceModal';
 import { MarketTab } from '../components/MarketTab';
 import { PortfolioTab } from '../components/PortfolioTab';
@@ -31,6 +31,7 @@ export const StockExchangePage: React.FC<{ embedded?: boolean }> = ({
 
   const { accessToken } = useAuthStore(useShallow(state => ({ accessToken: state.accessToken })));
   const { t } = useTranslation('economy');
+  const toast = useToast();
 
   let currentUsername = '';
   if (accessToken) {
@@ -107,9 +108,8 @@ export const StockExchangePage: React.FC<{ embedded?: boolean }> = ({
       reloadData();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
- 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      alert((err as any).response?.data?.message || (err as any).message || t('exchange.buyError'));
+      toast.error((err as any).response?.data?.message || (err as any).message || t('exchange.buyError'));
     }
   };
 
@@ -132,9 +132,8 @@ export const StockExchangePage: React.FC<{ embedded?: boolean }> = ({
       reloadData();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
- 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      alert((err as any).response?.data?.message || (err as any).message || t('exchange.sellError'));
+      toast.error((err as any).response?.data?.message || (err as any).message || t('exchange.sellError'));
     }
   };
 

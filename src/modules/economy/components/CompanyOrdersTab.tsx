@@ -1,6 +1,7 @@
 import { AxiosError } from 'axios';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { ICompany, ICompanyOrder, CompanyOrderStatus } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import Button from '../../../shared/ui/button/button.component';
@@ -12,6 +13,7 @@ interface CompanyOrdersTabProps {
 
 export const CompanyOrdersTab: React.FC<CompanyOrdersTabProps> = ({ company }) => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const [orders, setOrders] = useState<ICompanyOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -43,7 +45,7 @@ export const CompanyOrdersTab: React.FC<CompanyOrdersTabProps> = ({ company }) =
       fetchOrders();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.ordersTab.errorUpdatingStatus'));
+      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.ordersTab.errorUpdatingStatus'));
     }
   };
 
@@ -56,7 +58,7 @@ export const CompanyOrdersTab: React.FC<CompanyOrdersTabProps> = ({ company }) =
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
         console.error(err);
-        alert((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.ordersTab.errorEscalating'));
+        toast.error((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.ordersTab.errorEscalating'));
       }
     }
   };

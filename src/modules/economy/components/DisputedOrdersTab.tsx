@@ -1,6 +1,7 @@
 import { AxiosError } from 'axios';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { ICompanyOrder } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import Button from '../../../shared/ui/button/button.component';
@@ -9,6 +10,7 @@ import './DisputedOrdersTab.scss';
 
 export const DisputedOrdersTab: React.FC = () => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const [orders, setOrders] = useState<ICompanyOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -37,18 +39,18 @@ export const DisputedOrdersTab: React.FC = () => {
   const handleArbitrate = async (orderId: string, decision: 'REFUND' | 'REJECT') => {
     const comment = arbitrationComment[orderId] || '';
     if (!comment.trim()) {
-      alert(t('companies.disputes.verdictCommentPrompt'));
+      toast.warning(t('companies.disputes.verdictCommentPrompt'));
       return;
     }
 
     try {
       await economyService.arbitrateOrder(orderId, { decision, comment });
-      alert(t('companies.disputes.verdictSuccess'));
+      toast.success(t('companies.disputes.verdictSuccess'));
       setArbitrationComment(prev => ({ ...prev, [orderId]: '' }));
       fetchOrders();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.disputes.errorVerdict'));
+      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.disputes.errorVerdict'));
     }
   };
 

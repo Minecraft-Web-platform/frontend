@@ -1,5 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { ICompany } from '../types/economy.types';
 import Button from '../../../shared/ui/button/button.component';
 import './CompanyCard.scss';
@@ -30,6 +31,7 @@ export const CompanyCard: React.FC<CompanyCardProps> = ({
   onDetailsClick,
 }) => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const activeCurrencyCode = currencyCode || t('companies.unit');
   const isPositive = company.priceChange24h >= 0;
   const marketCap = company.totalShares * company.sharePrice;
@@ -70,7 +72,7 @@ export const CompanyCard: React.FC<CompanyCardProps> = ({
                 onClick={(e) => {
                   e.stopPropagation();
                   navigator.clipboard.writeText(company.id);
-                  alert(t('companies.card.idCopied', { id: company.id }));
+                  toast.info(t('companies.card.idCopied', { id: company.id }));
                 }}
               >
                 📋

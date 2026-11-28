@@ -1,8 +1,8 @@
-import {  } from 'axios';
 import { FC } from 'react';
 import './citizenship-requests-modal.component.scss';
 import { ICitizenshipRequest } from '../../types/states.types';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../../shared/hooks/use-toast.hook';
 
 interface CitizenshipRequestsModalProps {
   requests: ICitizenshipRequest[];
@@ -16,6 +16,7 @@ const CitizenshipRequestsModal: FC<CitizenshipRequestsModalProps> = ({
   onReview,
 }) => {
   const { t } = useTranslation('states');
+  const toast = useToast();
   const pendingRequests = requests.filter((r) => r.status === 'pending');
 
   const handleAction = async (requestId: string, status: 'approved' | 'rejected') => {
@@ -24,7 +25,7 @@ const CitizenshipRequestsModal: FC<CitizenshipRequestsModalProps> = ({
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
-      alert(t('citizenshipRequests.errors.status'));
+      toast.error(t('citizenshipRequests.errors.status'));
     }
   };
 

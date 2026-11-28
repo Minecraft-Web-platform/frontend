@@ -4,6 +4,7 @@ import './streets-manager.component.scss';
 import { IStreet } from '../../types/states.types';
 import { statesService } from '../../services/states.service';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../../shared/hooks/use-toast.hook';
 
 interface StreetsManagerProps {
   settlementId: string;
@@ -17,6 +18,7 @@ const StreetsManager: React.FC<StreetsManagerProps> = ({ settlementId, isMayorOr
   const [editingStreetId, setEditingStreetId] = useState<string | null>(null);
   const [editStreetName, setEditStreetName] = useState('');
   const { t } = useTranslation('states');
+  const toast = useToast();
 
   const loadStreets = async () => {
     try {
@@ -47,7 +49,7 @@ const StreetsManager: React.FC<StreetsManagerProps> = ({ settlementId, isMayorOr
       loadStreets();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert((err as AxiosError<{message?: string}>).response?.data?.message || (err as Error).message || t('streetsManager.errors.create'));
+      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || (err as Error).message || t('streetsManager.errors.create'));
     }
   };
 
@@ -60,7 +62,7 @@ const StreetsManager: React.FC<StreetsManagerProps> = ({ settlementId, isMayorOr
       loadStreets();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert((err as AxiosError<{message?: string}>).response?.data?.message || (err as Error).message || t('streetsManager.errors.update'));
+      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || (err as Error).message || t('streetsManager.errors.update'));
     }
   };
 
@@ -71,7 +73,7 @@ const StreetsManager: React.FC<StreetsManagerProps> = ({ settlementId, isMayorOr
       loadStreets();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert((err as AxiosError<{message?: string}>).response?.data?.message || (err as Error).message || t('streetsManager.errors.delete'));
+      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || (err as Error).message || t('streetsManager.errors.delete'));
     }
   };
 

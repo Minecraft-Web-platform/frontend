@@ -1,5 +1,6 @@
 import { FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../../shared/hooks/use-toast.hook';
 import './decrees-feed.component.scss';
 import { IStateDecree } from '../../types/states.types';
 
@@ -15,6 +16,7 @@ const DecreesFeed: FC<DecreesFeedProps> = ({
   onCreateDecree,
 }) => {
   const { t, i18n } = useTranslation('states');
+  const toast = useToast();
   const [showForm, setShowForm] = useState(false);
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -33,7 +35,7 @@ const DecreesFeed: FC<DecreesFeedProps> = ({
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
-      alert(t('decrees.errorPublish'));
+      toast.error(t('decrees.errorPublish'));
     } finally {
       setLoading(false);
     }

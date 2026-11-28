@@ -10,6 +10,7 @@ import { CompanyOrdersTab } from '../components/CompanyOrdersTab';
 import { useCurrencies } from '../hooks/useEconomyData';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import { useMe } from '../../../shared/hooks/use-me.hook';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { EditCompanyModal } from '../components/edit-company-modal/EditCompanyModal';
 import { TerritoriesList } from '../../states/components/territories-list/TerritoriesList';
 import './CompanyDetailPage.scss';
@@ -17,6 +18,7 @@ import './CompanyDetailPage.scss';
 
 export const CompanyDetailPage: React.FC = () => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [company, setCompany] = useState<ICompany | null>(null);
@@ -56,7 +58,7 @@ export const CompanyDetailPage: React.FC = () => {
       fetchCompanyAndServices();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.response?.data?.message || t('companies.detail.editError'));
+      toast.error(err?.response?.data?.message || t('companies.detail.editError'));
     }
   };
 
@@ -68,7 +70,7 @@ export const CompanyDetailPage: React.FC = () => {
       navigate('/economy/companies');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.response?.data?.message || t('companies.detail.archiveError'));
+      toast.error(err?.response?.data?.message || t('companies.detail.archiveError'));
     }
   };
 

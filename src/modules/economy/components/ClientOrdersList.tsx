@@ -1,6 +1,7 @@
 import { AxiosError } from 'axios';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { ICompanyOrder, CompanyOrderStatus } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import Button from '../../../shared/ui/button/button.component';
@@ -8,6 +9,7 @@ import './ClientOrdersList.scss';
 
 export const ClientOrdersList: React.FC = () => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const [orders, setOrders] = useState<ICompanyOrder[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -35,7 +37,7 @@ export const ClientOrdersList: React.FC = () => {
       fetchOrders();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.clientOrders.errorDisputing'));
+      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.clientOrders.errorDisputing'));
     }
   };
 
@@ -48,7 +50,7 @@ export const ClientOrdersList: React.FC = () => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
       } catch (err: any) {
         console.error(err);
-        alert((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.clientOrders.errorEscalating'));
+        toast.error((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.clientOrders.errorEscalating'));
       }
     }
   };

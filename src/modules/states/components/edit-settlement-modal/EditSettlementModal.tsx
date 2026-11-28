@@ -1,13 +1,12 @@
-import {  } from 'axios';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import './EditSettlementModal.scss';
 import { ImageUploader } from '../../../../shared/ui/image-uploader/ImageUploader';
 import { MapColorPicker } from '../map-color-picker/MapColorPicker';
 
-import { useEffect } from 'react';
 import { statesService } from '../../services/states.service';
 import { ISettlementType } from '../../types/states.types';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../../shared/hooks/use-toast.hook';
 
 interface EditSettlementModalProps {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -34,6 +33,7 @@ export const EditSettlementModal: React.FC<EditSettlementModalProps> = ({ settle
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const { t } = useTranslation('states');
+  const toast = useToast();
 
   useEffect(() => {
     statesService.getSettlementTypes().then(setSettlementTypes).catch(console.error);
@@ -65,12 +65,12 @@ export const EditSettlementModal: React.FC<EditSettlementModalProps> = ({ settle
     if (!newTypeName.trim()) return;
     try {
       await statesService.proposeSettlementType(newTypeName);
-      alert(t('editSettlement.errors.proposeSuccess'));
+      toast.success(t('editSettlement.errors.proposeSuccess'));
       setShowProposeTypeModal(false);
       setNewTypeName('');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.response?.data?.message || err?.message || t('editSettlement.errors.proposeError'));
+      toast.error(err?.response?.data?.message || err?.message || t('editSettlement.errors.proposeError'));
     }
   };
 

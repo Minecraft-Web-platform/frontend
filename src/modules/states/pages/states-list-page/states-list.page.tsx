@@ -1,4 +1,3 @@
-import {  } from 'axios';
 import { FC, useEffect, useState } from 'react';
 import './states-list.page.scss';
 import { IState } from '../../types/states.types';
@@ -8,6 +7,7 @@ import { ImageUploader } from '../../../../shared/ui/image-uploader/ImageUploade
 import { MapColorPicker } from '../../components/map-color-picker/MapColorPicker';
 import useAuthStore from '../../../../store/auth.store';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
+import { useToast } from '../../../../shared/hooks/use-toast.hook';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -31,6 +31,7 @@ const StatesListPage: FC = () => {
 
   const { isAuthenticated } = useAuthStore(useShallow(state => ({ isAuthenticated: state.isAuthenticated })));
   const { t } = useTranslation('states');
+  const toast = useToast();
 
   const loadStates = async () => {
     setLoading(true);
@@ -78,7 +79,7 @@ const StatesListPage: FC = () => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
-      alert(t('states-list.createModal.error'));
+      toast.error(t('states-list.createModal.error'));
     } finally {
       setCreating(false);
     }

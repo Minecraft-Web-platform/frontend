@@ -1,6 +1,6 @@
-import {  } from 'axios';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { IAccount } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 
@@ -18,6 +18,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
   onSuccess,
 }) => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const [transferFrom, setTransferFrom] = useState('');
   const [transferTo, setTransferTo] = useState('');
   const [transferAmount, setTransferAmount] = useState('');
@@ -36,7 +37,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
     e.preventDefault();
     const amountNum = parseFloat(transferAmount);
     if (!transferTo || !amountNum || amountNum <= 0) {
-      alert(t('transferModal.invalidData'));
+      toast.warning(t('transferModal.invalidData'));
       return;
     }
     try {
@@ -50,7 +51,7 @@ export const TransferModal: React.FC<TransferModalProps> = ({
       onSuccess();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.message || t('transferModal.error'));
+      toast.error(err?.message || t('transferModal.error'));
     } finally {
       setLoading(false);
     }

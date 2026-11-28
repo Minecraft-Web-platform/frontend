@@ -1,7 +1,7 @@
-import {  } from 'axios';
 import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { IAccount, ICard } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import { BankCard3D } from '../components/BankCard3D/BankCard3D';
@@ -9,6 +9,7 @@ import './CardsPage.scss';
 
 export const CardsPage: React.FC = () => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const [searchParams, setSearchParams] = useSearchParams();
   const selectedCardId = searchParams.get('cardId') || null;
 
@@ -52,7 +53,7 @@ export const CardsPage: React.FC = () => {
   const handleIssueCard = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!selectedAccountId) {
-      alert(t('cards.errors.selectAccount'));
+      toast.warning(t('cards.errors.selectAccount'));
       return;
     }
     try {
@@ -61,7 +62,7 @@ export const CardsPage: React.FC = () => {
       await loadData();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.message || t('cards.errors.issue'));
+      toast.error(err?.message || t('cards.errors.issue'));
     }
   };
 
@@ -71,7 +72,7 @@ export const CardsPage: React.FC = () => {
       await loadData();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.message || t('cards.errors.status'));
+      toast.error(err?.message || t('cards.errors.status'));
     }
   };
 
@@ -85,7 +86,7 @@ export const CardsPage: React.FC = () => {
       await loadData();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.message || t('cards.errors.delete'));
+      toast.error(err?.message || t('cards.errors.delete'));
     }
   };
 

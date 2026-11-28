@@ -4,12 +4,14 @@ import { useTranslation } from 'react-i18next';
 import { ICurrency } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { TradingChart } from '../components/TradingChart';
 import { getMinecraftItemInfo, getMinecraftEnchantInfo } from '../constants/minecraft-items';
 import './CompanyDetailPage.scss';
 
 export const CurrencyDetailPage: React.FC = () => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const [currency, setCurrency] = useState<ICurrency | null>(null);
@@ -22,10 +24,10 @@ export const CurrencyDetailPage: React.FC = () => {
       .then(res => setCurrency(res))
       .catch(err => {
         console.error(err);
-        alert(t('currencies.detail.errorLoading'));
+        toast.error(t('currencies.detail.errorLoading'));
       })
       .finally(() => setLoading(false));
-  }, [id, t]);
+  }, [id, t, toast]);
 
   if (loading) {
     return (

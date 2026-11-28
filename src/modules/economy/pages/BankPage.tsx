@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import { economyService } from '../services/economy.service';
 import { useMe } from '../../../shared/hooks/use-me.hook';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { useMyAccounts, useMyTransfers, useCurrencies, useStates } from '../hooks/useEconomyData';
 import { BankAccountsList } from '../components/BankAccountsList';
 import { TransferModal } from '../components/TransferModal';
@@ -16,6 +17,7 @@ export const BankPage: React.FC<{ embedded?: boolean }> = ({
   embedded = false,
 }) => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const { data: accountsData, isLoading: loadingAccounts, mutate: mutateAccounts } = useMyAccounts();
   const { data: transfers = [], isLoading: loadingTransfers, mutate: mutateTransfers } = useMyTransfers();
   const { data: currencies = [], isLoading: loadingCurrencies } = useCurrencies();
@@ -58,7 +60,7 @@ export const BankPage: React.FC<{ embedded?: boolean }> = ({
       mutateAccounts();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.message || t('bankPage.issueCardError'));
+      toast.error(err?.message || t('bankPage.issueCardError'));
     }
   };
 

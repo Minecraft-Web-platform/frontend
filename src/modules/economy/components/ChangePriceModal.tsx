@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { ICompany } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 
@@ -11,6 +12,7 @@ interface ChangePriceModalProps {
 
 export const ChangePriceModal: React.FC<ChangePriceModalProps> = ({ company, onClose, onSuccess }) => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const [newPrice, setNewPrice] = useState(company.sharePrice.toString());
   const [loading, setLoading] = useState(false);
 
@@ -18,7 +20,7 @@ export const ChangePriceModal: React.FC<ChangePriceModalProps> = ({ company, onC
     e.preventDefault();
     const parsedPrice = parseFloat(newPrice);
     if (isNaN(parsedPrice) || parsedPrice <= 0) {
-      alert(t('exchangeModals.changePrice.invalidPrice'));
+      toast.warning(t('exchangeModals.changePrice.invalidPrice'));
       return;
     }
     setLoading(true);
@@ -27,7 +29,7 @@ export const ChangePriceModal: React.FC<ChangePriceModalProps> = ({ company, onC
       onSuccess();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert((err as Error).message || t('exchangeModals.changePrice.error'));
+      toast.error((err as Error).message || t('exchangeModals.changePrice.error'));
       setLoading(false);
     }
   };

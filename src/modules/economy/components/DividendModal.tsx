@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { economyService } from '../services/economy.service';
 
 interface DividendModalProps {
@@ -14,6 +15,7 @@ export const DividendModal: React.FC<DividendModalProps> = ({
   onSuccess,
 }) => {
   const { t } = useTranslation('economy');
+  const toast = useToast();
   const [divAmount, setDivAmount] = useState('');
   const [loading, setLoading] = useState(false);
 
@@ -25,14 +27,14 @@ export const DividendModal: React.FC<DividendModalProps> = ({
       const res = await economyService.payDividends(companyId, {
         totalAmount: parseFloat(divAmount),
       });
-      alert(t('exchangeModals.dividends.success', {
+      toast.success(t('exchangeModals.dividends.success', {
         amount: res.distributed,
         count: res.shareholdersCount,
       }));
       onSuccess();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.message || t('exchangeModals.dividends.error'));
+      toast.error(err?.message || t('exchangeModals.dividends.error'));
     } finally {
       setLoading(false);
     }
