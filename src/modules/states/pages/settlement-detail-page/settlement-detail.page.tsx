@@ -12,6 +12,9 @@ import { statesService } from '../../services/states.service';
 import CitizenshipRequestsModal from '../../components/citizenship-requests-modal/citizenship-requests-modal.component';
 import ElectionsWidget from '../../components/elections-widget/elections-widget.component';
 import { EditSettlementModal } from '../../components/edit-settlement-modal/EditSettlementModal';
+import { SettlementCitizensSection } from '../../components/settlement-detail/SettlementCitizensSection';
+import { SettlementImagesSection } from '../../components/settlement-detail/SettlementImagesSection';
+import { SettlementPassportCard } from '../../components/settlement-detail/SettlementPassportCard';
 import StreetsManager from '../../components/streets-manager/streets-manager.component';
 import { TerritoriesList } from '../../components/territories-list/TerritoriesList';
 import useAuthStore from '../../../../store/auth.store';
@@ -391,56 +394,10 @@ const SettlementDetailPage: FC = () => {
               </div>
             </div>
 
-            <div className="settlement-detail-page__passport-card">
-              <div className="passport-label">{t('settlementDetail.passport.title')}</div>
-              {settlement.status === 'capital' && (
-                <div className="passport-capital-badge">
-                  {t('settlementDetail.passport.capitalBadge')}
-                </div>
-              )}
-              <div className="passport-status">
-                {(settlement.citizens?.length || 0) >= 1 ? (
-                  <span className="status-badge status-badge--active">
-                    {t('settlementDetail.passport.active')}
-                  </span>
-                ) : (
-                  <span className="status-badge status-badge--inactive">
-                    {t('settlementDetail.passport.inactive')}
-                  </span>
-                )}
-              </div>
-              <div className="passport-date">
-                {t('settlementDetail.passport.founded')}{' '}
-                {settlement.createdAt
-                  ? new Date(settlement.createdAt).toLocaleDateString('ru-RU')
-                  : t('settlementDetail.passport.unknownDate')}
-              </div>
-            </div>
+            <SettlementPassportCard settlement={settlement} />
           </div>
 
-          {/* Settlement Images */}
-          <div className="settlement-detail-page__section">
-            <div className="settlement-detail-page__section-header">
-              <h2 className="settlement-detail-page__section-title">{t('settlementDetail.images.title')}</h2>
-            </div>
-            <div className="settlement-images-grid">
-              {settlement.images && settlement.images.length > 0 ? (
-                settlement.images.map((img, idx) => (
-                  <div key={idx} className="settlement-image-card">
-                    <img src={img} alt={`Settlement view ${idx + 1}`} />
-                  </div>
-                ))
-              ) : (
-                <div className="settlement-detail-page__empty-card">
-                  <div className="empty-icon">📷</div>
-                  <div className="empty-text">
-                    <strong>{t('settlementDetail.images.emptyTitle')}</strong>
-                    <span>{t('settlementDetail.images.emptyDesc')}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+          <SettlementImagesSection images={settlement.images} />
 
           {elections.length > 0 && (
             <div className="settlement-detail-page__section">
@@ -460,71 +417,11 @@ const SettlementDetailPage: FC = () => {
             </div>
           )}
 
-          <div className="settlement-detail-page__section">
-            <h2 className="settlement-detail-page__section-title">
-              {t('settlementDetail.citizens.title', { count: settlement.citizens?.length || 0 })}
-            </h2>
-            <div className="settlement-detail-page__citizens-grid">
-              {settlement.citizens && settlement.citizens.length > 0 ? (
-                settlement.citizens.map((citizen) => {
-                  const isThisMayor =
-                    settlement.mayorUsername &&
-                    citizen.username.toLowerCase() ===
-                      settlement.mayorUsername.toLowerCase();
-                  const isMe =
-                    currentUsername &&
-                    citizen.username.toLowerCase() ===
-                      currentUsername.toLowerCase();
-
-                  return (
-                    <div
-                      key={citizen.id}
-                      className={`settlement-detail-page__citizen-card ${
-                        isMe ? 'settlement-detail-page__citizen-card--me' : ''
-                      }`}
-                    >
-                      <img
-                        src={`https://minotar.net/helm/${citizen.username}/48.png`}
-                        alt={citizen.username}
-                        className="settlement-detail-page__citizen-card-avatar"
-                        onError={(e) => {
-                          (e.target as HTMLImageElement).src =
-                            'https://minotar.net/helm/MHF_Steve/48.png';
-                        }}
-                      />
-                      <div className="settlement-detail-page__citizen-card-info">
-                        <div className="settlement-detail-page__citizen-card-name">
-                          {citizen.username}{' '}
-                          {isMe && (
-                            <span className="citizen-tag-me">{t('settlementDetail.citizens.me')}</span>
-                          )}
-                        </div>
-                        <div
-                          className={`settlement-detail-page__citizen-card-role ${
-                            isThisMayor
-                              ? 'settlement-detail-page__citizen-card-role--mayor'
-                              : ''
-                          }`}
-                        >
-                          {isThisMayor ? t('settlementDetail.citizens.mayorRole') : t('settlementDetail.citizens.citizenRole')}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <div className="settlement-detail-page__empty-card">
-                  <div className="empty-icon">🏙️</div>
-                  <div className="empty-text">
-                    <strong>
-                      {t('settlementDetail.citizens.emptyTitle')}
-                    </strong>
-                    <span>{t('settlementDetail.citizens.emptyDesc')}</span>
-                  </div>
-                </div>
-              )}
-            </div>
-          </div>
+          <SettlementCitizensSection
+            citizens={settlement.citizens}
+            mayorUsername={settlement.mayorUsername}
+            currentUsername={currentUsername}
+          />
 
           <StreetsManager settlementId={settlement.id} isMayorOrAdmin={isMayorOrAdmin} />
 

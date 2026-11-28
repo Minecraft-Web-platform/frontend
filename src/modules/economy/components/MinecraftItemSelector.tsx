@@ -1,11 +1,159 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   MINECRAFT_CURRENCY_ITEMS,
   MINECRAFT_ENCHANTMENTS,
-  getMinecraftItemInfo,
   getMinecraftEnchantInfo,
+  getMinecraftItemInfo,
 } from '../constants/minecraft-items';
+import './MinecraftItemSelector.scss';
+
+interface DropdownOption {
+  id: string;
+  name: string;
+  icon: React.ReactNode;
+  displayId?: string;
+}
+
+interface PresetDropdownProps {
+  value: string;
+  onChange: (id: string) => void;
+  label?: string;
+  required?: boolean;
+  options: DropdownOption[];
+  selectedOption?: DropdownOption;
+  fallbackIcon: React.ReactNode;
+  placeholderLabel: string;
+  customButtonLabel: string;
+  customPlaceholder: string;
+  variant: 'items' | 'enchants';
+  onExitCustomMode: () => void;
+}
+
+const PresetDropdown: React.FC<PresetDropdownProps> = ({
+  value,
+  onChange,
+  label,
+  required,
+  options,
+  selectedOption,
+  fallbackIcon,
+  placeholderLabel,
+  customButtonLabel,
+  customPlaceholder,
+  variant,
+  onExitCustomMode,
+}) => {
+  const { t } = useTranslation('economy');
+  const [isOpen, setIsOpen] = useState(false);
+  const [customMode, setCustomMode] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  if (customMode) {
+    return (
+      <div className="minecraft-selector" ref={containerRef}>
+        {label && <span className="minecraft-selector__label">{label}</span>}
+        <div className="minecraft-selector__custom-row">
+          <input
+            type="text"
+            className="minecraft-selector__custom-input"
+            value={value}
+            onChange={(e) => onChange(e.target.value)}
+            placeholder={customPlaceholder}
+            required={required}
+          />
+          <button
+            type="button"
+            className="minecraft-selector__back-btn"
+            onClick={() => {
+              setCustomMode(false);
+              onExitCustomMode();
+            }}
+          >
+            {t('minecraftSelector.backToList')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="minecraft-selector" ref={containerRef}>
+      {label && <span className="minecraft-selector__label">{label}</span>}
+
+      <button
+        type="button"
+        className={`minecraft-selector__trigger ${isOpen ? 'minecraft-selector__trigger--open' : ''}`}
+        onClick={() => setIsOpen((prev) => !prev)}
+      >
+        <span className="minecraft-selector__trigger-main">
+          <span className="minecraft-selector__icon">
+            {selectedOption ? selectedOption.icon : fallbackIcon}
+          </span>
+          <span className="minecraft-selector__trigger-text">
+            <span className="minecraft-selector__name">
+              {selectedOption ? selectedOption.name : value || placeholderLabel}
+            </span>
+            {selectedOption?.displayId && (
+              <span className="minecraft-selector__id">{selectedOption.displayId}</span>
+            )}
+          </span>
+        </span>
+        <span className="minecraft-selector__chevron">{isOpen ? '▲' : '▼'}</span>
+      </button>
+
+      {isOpen && (
+        <div className={`minecraft-selector__menu minecraft-selector__menu--${variant}`}>
+          <div className={`minecraft-selector__list minecraft-selector__list--${variant}`}>
+            {options.map((option) => {
+              const isSelected = option.id === value;
+              return (
+                <button
+                  key={option.id || 'none'}
+                  type="button"
+                  className={`minecraft-selector__option minecraft-selector__option--${variant} ${
+                    isSelected ? 'minecraft-selector__option--selected' : ''
+                  }`}
+                  onClick={() => {
+                    onChange(option.id);
+                    setIsOpen(false);
+                  }}
+                >
+                  <span className="minecraft-selector__icon">{option.icon}</span>
+                  <span className="minecraft-selector__option-text">
+                    <span className="minecraft-selector__name">{option.name}</span>
+                    <span className="minecraft-selector__id">{option.displayId ?? '—'}</span>
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            className="minecraft-selector__custom-toggle"
+            onClick={() => {
+              setIsOpen(false);
+              setCustomMode(true);
+            }}
+          >
+            {customButtonLabel}
+          </button>
+        </div>
+      )}
+    </div>
+  );
+};
 
 interface MinecraftItemDropdownProps {
   value: string;
@@ -23,249 +171,45 @@ export const MinecraftItemDropdown: React.FC<MinecraftItemDropdownProps> = ({
   filterType,
 }) => {
   const { t } = useTranslation('economy');
-  const [isOpen, setIsOpen] = useState(false);
-  const [isCustomMode, setIsCustomMode] = useState(
-    () => Boolean(value) && !getMinecraftItemInfo(value),
+
+  const options = useMemo<DropdownOption[]>(
+    () =>
+      MINECRAFT_CURRENCY_ITEMS.filter((item) => !filterType || item.type === filterType).map(
+        (item) => ({
+          id: item.id,
+          name: getMinecraftItemInfo(item.id)?.name ?? item.name,
+          icon: item.icon,
+          displayId: item.id,
+        }),
+      ),
+    [filterType],
   );
-  const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
-        setIsOpen(false);
+  const selectedInfo = getMinecraftItemInfo(value);
+  const selectedOption = selectedInfo
+    ? {
+        id: selectedInfo.id,
+        name: selectedInfo.name,
+        icon: selectedInfo.icon,
+        displayId: selectedInfo.id,
       }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const currentInfo = getMinecraftItemInfo(value);
-
-  const handleSelect = (id: string) => {
-    onChange(id);
-    setIsOpen(false);
-  };
-
-  const handleCustomModeToggle = () => {
-    setIsCustomMode(true);
-    setIsOpen(false);
-  };
-
-  const handleBackToList = () => {
-    setIsCustomMode(false);
-    onChange('createdeco:gold_coin');
-  };
+    : undefined;
 
   return (
-    <div
-      ref={containerRef}
-      style={{ position: 'relative', width: '100%', marginBottom: '16px' }}
-    >
-      {label && (
-        <label
-          style={{
-            display: 'block',
-            marginBottom: '6px',
-            fontSize: '13px',
-            fontWeight: 600,
-            color: 'var(--text-secondary)',
-          }}
-        >
-          {label} {required && <span style={{ color: 'var(--danger, #e11d48)' }}>*</span>}
-        </label>
-      )}
-
-      {isCustomMode ? (
-        <div style={{ display: 'flex', gap: '8px' }}>
-          <input
-            type="text"
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder="minecraft:emerald, custom:coin_1..."
-            required={required}
-            style={{
-              flex: 1,
-              padding: '10px 14px',
-              border: '1px solid var(--border-color)',
-              borderRadius: '8px',
-              fontFamily: 'monospace',
-              fontSize: '13px',
-            }}
-          />
-          <button
-            type="button"
-            onClick={handleBackToList}
-            style={{
-              padding: '10px 12px',
-              border: '1px solid var(--border-color)',
-              borderRadius: '8px',
-              backgroundColor: 'var(--bg-surface)',
-              fontSize: '12px',
-              cursor: 'pointer',
-              color: 'var(--accent-diamond, #3b82f6)',
-              fontWeight: 600,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {t('minecraftSelector.backToList')}
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            width: '100%',
-            padding: '10px 14px',
-            backgroundColor: 'var(--input-bg)',
-            border: '1px solid var(--input-border)',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            textAlign: 'left',
-            color: 'var(--text-primary)',
-            fontSize: '14px',
-            transition: 'border-color 0.2s',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ display: 'flex', alignItems: 'center' }}>
-              {currentInfo ? currentInfo.icon : '📦'}
-            </span>
-            <span style={{ fontWeight: 600 }}>
-              {currentInfo ? currentInfo.name : value || t('minecraftSelector.selectItem')}
-            </span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {value && (
-              <span
-                style={{
-                  fontSize: '12px',
-                  fontFamily: 'monospace',
-                  backgroundColor: 'var(--border-subtle)',
-                  color: 'var(--text-secondary)',
-                  padding: '2px 8px',
-                  borderRadius: '6px',
-                }}
-              >
-                {value}
-              </span>
-            )}
-            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-              {isOpen ? '▲' : '▼'}
-            </span>
-          </div>
-        </button>
-      )}
-
-      {isOpen && !isCustomMode && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 4px)',
-            left: 0,
-            right: 0,
-            zIndex: 1000,
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--input-border)',
-            borderRadius: '12px',
-            boxShadow: '0 10px 30px rgba(0, 0, 0, 0.15)',
-            maxHeight: '320px',
-            overflowY: 'auto',
-          }}
-        >
-          <div style={{ padding: '6px' }}>
-            {MINECRAFT_CURRENCY_ITEMS.filter((item) => !filterType || item.type === filterType).map((item) => {
-              const isSelected = item.id === value;
-              return (
-                <div
-                  key={item.id}
-                  onClick={() => handleSelect(item.id)}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '10px 12px',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    backgroundColor: isSelected ? 'var(--bg-active)' : 'transparent',
-                    transition: 'background-color 0.15s',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isSelected) {
-                      e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                    }
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ display: 'flex', alignItems: 'center' }}>
-                      {item.icon}
-                    </span>
-                    <span
-                      style={{
-                        fontSize: '14px',
-                        fontWeight: isSelected ? 700 : 500,
-                        color: isSelected ? 'var(--accent-diamond, #1d4ed8)' : 'var(--text-primary)',
-                      }}
-                    >
-                      {item.name}
-                    </span>
-                  </div>
-                  <span
-                    style={{
-                      fontSize: '12px',
-                      fontFamily: 'monospace',
-                      backgroundColor: isSelected ? 'var(--bg-active)' : 'var(--bg-hover)',
-                      color: isSelected ? 'var(--accent-diamond, #1e40af)' : 'var(--text-muted)',
-                      padding: '2px 8px',
-                      borderRadius: '6px',
-                    }}
-                  >
-                    {item.id}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          <div
-            style={{
-              borderTop: '1px solid var(--border-subtle)',
-              padding: '8px 12px',
-              backgroundColor: 'var(--bg-muted)',
-            }}
-          >
-            <button
-              type="button"
-              onClick={handleCustomModeToggle}
-              style={{
-                width: '100%',
-                padding: '6px',
-                border: 'none',
-                background: 'transparent',
-                color: 'var(--accent-diamond, #3b82f6)',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                textAlign: 'center',
-              }}
-            >
-              {t('minecraftSelector.customItemId')}
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+    <PresetDropdown
+      value={value}
+      onChange={onChange}
+      label={label}
+      required={required}
+      options={options}
+      selectedOption={selectedOption}
+      fallbackIcon="📦"
+      placeholderLabel={t('minecraftSelector.selectItem')}
+      customButtonLabel={t('minecraftSelector.customItemId')}
+      customPlaceholder="minecraft:emerald, custom:coin_1..."
+      variant="items"
+      onExitCustomMode={() => onChange('createdeco:gold_coin')}
+    />
   );
 };
 
@@ -275,241 +219,51 @@ interface MinecraftEnchantDropdownProps {
   label?: string;
 }
 
-export const MinecraftEnchantDropdown: React.FC<
-  MinecraftEnchantDropdownProps
-> = ({ value, onChange, label }) => {
+export const MinecraftEnchantDropdown: React.FC<MinecraftEnchantDropdownProps> = ({
+  value,
+  onChange,
+  label,
+}) => {
   const { t } = useTranslation('economy');
-  const [isOpen, setIsOpen] = useState(false);
-  const [isCustomMode, setIsCustomMode] = useState(
-    () => Boolean(value) && !getMinecraftEnchantInfo(value),
+
+  const options = useMemo<DropdownOption[]>(
+    () =>
+      MINECRAFT_ENCHANTMENTS.map((ench) => ({
+        id: ench.id,
+        name: getMinecraftEnchantInfo(ench.id)?.name ?? ench.name,
+        icon: ench.icon,
+        displayId: ench.id || '—',
+      })),
+    [],
   );
-  const containerRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const handleClickOutside = (e: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(e.target as Node)
-      ) {
-        setIsOpen(false);
+  const selectedInfo = getMinecraftEnchantInfo(value);
+  const selectedOption = selectedInfo
+    ? {
+        id: selectedInfo.id,
+        name: selectedInfo.name,
+        icon: selectedInfo.icon,
+        displayId: selectedInfo.id,
       }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const currentInfo = getMinecraftEnchantInfo(value);
+    : undefined;
 
   return (
-    <div
-      ref={containerRef}
-      style={{ position: 'relative', display: 'flex', flexDirection: 'column', gap: '6px' }}
-    >
-      {label && (
-        <span style={{ fontSize: '14px', fontWeight: 600, color: 'var(--text-secondary)' }}>
-          {label}
-        </span>
-      )}
-
-      {isCustomMode ? (
-        <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
-          <input
-            type="text"
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder="efficiency:5"
-            style={{
-              flex: 1,
-              padding: '10px 14px',
-              border: '1px solid var(--input-border)',
-              borderRadius: '8px',
-              backgroundColor: 'var(--input-bg)',
-              fontSize: '14px',
-              color: 'var(--text-primary)',
-            }}
-          />
-          <button
-            type="button"
-            onClick={() => {
-              setIsCustomMode(false);
-              if (!getMinecraftEnchantInfo(value)) {
-                onChange(MINECRAFT_ENCHANTMENTS[0].id);
-              }
-            }}
-            style={{
-              padding: '10px 12px',
-              border: '1px solid var(--border-color)',
-              borderRadius: '8px',
-              backgroundColor: 'var(--bg-surface)',
-              fontSize: '12px',
-              cursor: 'pointer',
-              color: 'var(--accent-diamond, #3b82f6)',
-              fontWeight: 600,
-              whiteSpace: 'nowrap',
-            }}
-          >
-            {t('minecraftSelector.backToList')}
-          </button>
-        </div>
-      ) : (
-        <button
-          type="button"
-          onClick={() => setIsOpen(!isOpen)}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            width: '100%',
-            padding: '10px 14px',
-            backgroundColor: 'var(--input-bg)',
-            border: '1px solid var(--input-border)',
-            borderRadius: '8px',
-            cursor: 'pointer',
-            textAlign: 'left',
-            color: 'var(--text-primary)',
-            fontSize: '14px',
-            transition: 'border-color 0.2s',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-            <span style={{ fontSize: '16px' }}>
-              {currentInfo ? currentInfo.icon : '✨'}
-            </span>
-            <span style={{ fontWeight: 600 }}>
-              {currentInfo
-                ? currentInfo.name
-                : value || t('minecraftSelector.selectEnchant')}
-            </span>
-          </div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            {value ? (
-              <span
-                style={{
-                  fontSize: '12px',
-                  fontFamily: 'monospace',
-                  backgroundColor: 'var(--border-subtle)',
-                  color: 'var(--text-secondary)',
-                  padding: '2px 8px',
-                  borderRadius: '6px',
-                }}
-              >
-                {value}
-              </span>
-            ) : null}
-            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>
-              {isOpen ? '▲' : '▼'}
-            </span>
-          </div>
-        </button>
-      )}
-
-      {isOpen && !isCustomMode && (
-        <div
-          style={{
-            position: 'absolute',
-            top: 'calc(100% + 4px)',
-            left: 0,
-            width: '100%',
-            maxHeight: '280px',
-            overflowY: 'auto',
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--border-color)',
-            borderRadius: '10px',
-            boxShadow:
-              '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
-            zIndex: 50,
-          }}
-        >
-          <div style={{ padding: '6px' }}>
-            {MINECRAFT_ENCHANTMENTS.map((ench) => {
-              const isSelected = value === ench.id;
-              return (
-                <div
-                  key={ench.id || 'none'}
-                  onClick={() => {
-                    onChange(ench.id);
-                    setIsOpen(false);
-                  }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '8px 12px',
-                    borderRadius: '8px',
-                    cursor: 'pointer',
-                    backgroundColor: isSelected ? 'var(--bg-active)' : 'transparent',
-                    transition: 'background-color 0.15s',
-                  }}
-                  onMouseEnter={(e) => {
-                    if (!isSelected) {
-                      e.currentTarget.style.backgroundColor = 'var(--bg-hover)';
-                    }
-                  }}
-                  onMouseLeave={(e) => {
-                    if (!isSelected) {
-                      e.currentTarget.style.backgroundColor = 'transparent';
-                    }
-                  }}
-                >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                    <span style={{ fontSize: '16px' }}>{ench.icon}</span>
-                    <span
-                      style={{
-                        fontSize: '14px',
-                        fontWeight: isSelected ? 700 : 500,
-                        color: isSelected ? 'var(--accent-diamond, #1d4ed8)' : 'var(--text-primary)',
-                      }}
-                    >
-                      {ench.name}
-                    </span>
-                  </div>
-                  <span
-                    style={{
-                      fontSize: '12px',
-                      fontFamily: 'monospace',
-                      backgroundColor: isSelected ? 'var(--bg-active)' : 'var(--bg-hover)',
-                      color: isSelected ? 'var(--accent-diamond, #1e40af)' : 'var(--text-muted)',
-                      padding: '2px 8px',
-                      borderRadius: '6px',
-                    }}
-                  >
-                    {ench.id || '—'}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-
-          <div
-            style={{
-              borderTop: '1px solid var(--border-subtle)',
-              padding: '8px 12px',
-              backgroundColor: 'var(--bg-muted)',
-            }}
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setIsCustomMode(true);
-                setIsOpen(false);
-              }}
-              style={{
-                width: '100%',
-                padding: '6px',
-                border: 'none',
-                background: 'transparent',
-                color: 'var(--accent-diamond, #3b82f6)',
-                fontSize: '13px',
-                fontWeight: 600,
-                cursor: 'pointer',
-                textAlign: 'center',
-              }}
-            >
-              {t('minecraftSelector.customEnchant')}
-            </button>
-          </div>
-        </div>
-      )}
-    </div>
+    <PresetDropdown
+      value={value}
+      onChange={onChange}
+      label={label}
+      options={options}
+      selectedOption={selectedOption}
+      fallbackIcon="✨"
+      placeholderLabel={t('minecraftSelector.selectEnchant')}
+      customButtonLabel={t('minecraftSelector.customEnchant')}
+      customPlaceholder="efficiency:5"
+      variant="enchants"
+      onExitCustomMode={() => {
+        if (!getMinecraftEnchantInfo(value)) {
+          onChange(MINECRAFT_ENCHANTMENTS[0].id);
+        }
+      }}
+    />
   );
 };

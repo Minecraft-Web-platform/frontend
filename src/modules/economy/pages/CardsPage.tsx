@@ -5,6 +5,8 @@ import { useToast } from '../../../shared/hooks/use-toast.hook';
 import { IAccount, ICard } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import { BankCard3D } from '../components/BankCard3D/BankCard3D';
+import { CardDetailView } from '../components/cards/CardDetailView';
+import { IssueCardModal } from '../components/cards/IssueCardModal';
 import './CardsPage.scss';
 
 export const CardsPage: React.FC = () => {
@@ -17,10 +19,7 @@ export const CardsPage: React.FC = () => {
   const [accounts, setAccounts] = useState<IAccount[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
-
-  // Modal issue card
   const [showIssueModal, setShowIssueModal] = useState<boolean>(false);
-  const [selectedAccountId, setSelectedAccountId] = useState<string>('');
 
   const loadData = async () => {
     try {
@@ -32,9 +31,6 @@ export const CardsPage: React.FC = () => {
       ]);
       setCards(cardsRes);
       setAccounts(accountsRes.accounts);
-      if (accountsRes.accounts.length > 0 && !selectedAccountId) {
-        setSelectedAccountId(accountsRes.accounts[0].id);
-      }
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (e: any) {
       setError(e?.message || t('cards.errors.load'));
@@ -47,22 +43,6 @@ export const CardsPage: React.FC = () => {
     loadData();
 // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-
-  const handleIssueCard = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedAccountId) {
-      toast.warning(t('cards.errors.selectAccount'));
-      return;
-    }
-    try {
-      await economyService.issueCard({ accountId: selectedAccountId });
-      setShowIssueModal(false);
-      await loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.message || t('cards.errors.issue'));
-    }
-  };
 
   const handleToggleBlock = async (cardId: string) => {
     try {
@@ -88,27 +68,6 @@ export const CardsPage: React.FC = () => {
     }
   };
 
-  const handleCopy = (text: string, label: string) => {
-    navigator.clipboard.writeText(text);
-    toast.info(t('cards.copied', { label }));
-  };
-
-  const formatCardNumberFull = (num: string) => {
-    if (!num || num.length < 16) return num;
-    return num.match(/.{1,4}/g)?.join('  ') || num;
-  };
-
-  const getAccountLabel = (acc?: IAccount) => {
-    if (!acc) return t('cards.accountTypes.unknown');
-    const typeName =
-      acc.type === 'personal'
-        ? t('cards.accountTypes.personal')
-        : acc.type === 'company'
-        ? t('cards.accountTypes.company')
-        : t('cards.accountTypes.treasury');
-    return `${typeName} №${acc.accountNumber.slice(0, 5)}...${acc.accountNumber.slice(-4)} (${acc.currencyCode})`;
-  };
-
   const activeCount = cards.filter((c) => !c.isBlocked).length;
   const blockedCount = cards.filter((c) => c.isBlocked).length;
 
@@ -129,146 +88,14 @@ export const CardsPage: React.FC = () => {
 
     return (
       <div className="cards-page">
-        <div className="cards-page__detail">
-          <div className="back-nav">
-            <button onClick={() => setSearchParams({ tab: 'cards' })}>
-              {t('cards.backToList')}
-            </button>
-          </div>
-
-          <div className="detail-grid">
-            <div className="detail-card-column">
-              <BankCard3D card={currentCard} account={linkedAcc} />
-            </div>
-
-            {/* Right column: Details, linked account and actions */}
-            <div className="detail-info-column">
-              {/* Linked account */}
-              <div className="info-card">
-                <h3 className="info-card__title">
-                  {t('cards.linkedAccount')}
-                </h3>
-                {linkedAcc ? (
-                  <>
-                    <div className="info-row">
-                      <span className="row-label">{t('cards.accountType')}</span>
-                      <span className="row-value">
-                        {linkedAcc.type === 'personal'
-                          ? t('cards.accountTypes.personal')
-                          : linkedAcc.type === 'company'
-                          ? t('cards.accountTypes.company')
-                          : t('cards.accountTypes.treasury')}
-                      </span>
-                    </div>
-                    <div className="info-row">
-                      <span className="row-label">{t('cards.accountNumber')}</span>
-                      <span className="row-value">
-                        № {linkedAcc.accountNumber}
-                        <button
-                          className="copy-btn"
-                          onClick={() => handleCopy(linkedAcc.accountNumber, t('cards.accountNumber'))}
-                          title={t('cards.copy')}
-                        >
-                          📋
-                        </button>
-                      </span>
-                    </div>
-                    <div className="info-row">
-                      <span className="row-label">{t('cards.currentBalance')}</span>
-                      <span className="row-value row-value--balance">
-                        {linkedAcc.balance.toLocaleString('ru-RU')}{' '}
-                        {linkedAcc.currencyCode}
-                      </span>
-                    </div>
-                  </>
-                ) : (
-                  <p style={{ color: '#64748b' }}>
-                    {t('cards.loading')}
-                  </p>
-                )}
-              </div>
-
-              {/* Card details */}
-              <div className="info-card">
-                <h3 className="info-card__title">
-                  {t('cards.paymentDetails')}
-                </h3>
-                <div className="info-row">
-                  <span className="row-label">{t('cards.cardNumber')}</span>
-                  <span className="row-value">
-                    {formatCardNumberFull(currentCard.cardNumber)}
-                    <button
-                      className="copy-btn"
-                      onClick={() => handleCopy(currentCard.cardNumber, t('cards.cardNumber'))}
-                      title={t('cards.copy')}
-                    >
-                      📋
-                    </button>
-                  </span>
-                </div>
-                <div className="info-row">
-                  <span className="row-label">{t('cards.validThru')}</span>
-                  <span className="row-value">
-                    {currentCard.expiresAt}
-                    <button
-                      className="copy-btn"
-                      onClick={() => handleCopy(currentCard.expiresAt, t('cards.validThru'))}
-                      title={t('cards.copy')}
-                    >
-                      📋
-                    </button>
-                  </span>
-                </div>
-                <div className="info-row">
-                  <span className="row-label">{t('cards.cvvCode')}</span>
-                  <span className="row-value">
-                    {currentCard.cvv}
-                    <button
-                      className="copy-btn"
-                      onClick={() => handleCopy(currentCard.cvv, t('cards.cvvCode'))}
-                      title={t('cards.copy')}
-                    >
-                      📋
-                    </button>
-                  </span>
-                </div>
-              </div>
-
-              {/* Management and Security */}
-              <div className="info-card">
-                <h3 className="info-card__title">
-                  {t('cards.management')}
-                </h3>
-                <div className="actions-grid">
-                  <button
-                    className={`action-btn ${
-                      currentCard.isBlocked
-                        ? 'action-btn--unblock'
-                        : 'action-btn--block'
-                    }`}
-                    onClick={() => handleToggleBlock(currentCard.id)}
-                  >
-                    {currentCard.isBlocked ? t('cards.unblockCard') : t('cards.blockCard')}
-                  </button>
-
-                  <button
-                    className="action-btn action-btn--transfer"
-                    onClick={() => setSearchParams({ tab: 'bank' })}
-                  >
-                    {t('cards.transferFromAccount')}
-                  </button>
-
-                  <button
-                    className="action-btn action-btn--delete"
-                    onClick={() => handleDeleteCard(currentCard.id)}
-                  >
-                    {t('cards.deleteCard')}
-                  </button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <CardDetailView
+          card={currentCard}
+          linkedAccount={linkedAcc}
+          onBack={() => setSearchParams({ tab: 'cards' })}
+          onTransfer={() => setSearchParams({ tab: 'bank' })}
+          onToggleBlock={handleToggleBlock}
+          onDelete={handleDeleteCard}
+        />
       </div>
     );
   }
@@ -356,61 +183,11 @@ export const CardsPage: React.FC = () => {
 
       {/* Modal: Issue Card */}
       {showIssueModal && (
-        <div className="economy-modal-overlay" onClick={() => setShowIssueModal(false)}>
-          <div className="economy-modal" onClick={(e) => e.stopPropagation()}>
-            <h3 className="modal-title">{t('cards.issueModal.title')}</h3>
-            <form onSubmit={handleIssueCard} className="modal-form">
-              <label>
-                <span>{t('cards.issueModal.selectAccount')}</span>
-                {accounts.length === 0 ? (
-                  <p style={{ color: '#dc2626', fontSize: '14px', margin: '8px 0' }}>
-                    {t('cards.issueModal.noAccounts')}
-                  </p>
-                ) : (
-                  <select
-                    value={selectedAccountId}
-                    onChange={(e) => setSelectedAccountId(e.target.value)}
-                    required
-                  >
-                    {accounts.map((acc) => (
-                      <option key={acc.id} value={acc.id}>
-                        {getAccountLabel(acc)} — {t('accountCard.balance')}: {acc.balance.toLocaleString('ru-RU')} {acc.currencyCode}
-                      </option>
-                    ))}
-                  </select>
-                )}
-              </label>
-
-              <div className="modal-actions">
-                {accounts.length === 0 ? (
-                  <button
-                    type="button"
-                    className="economy-btn economy-btn--secondary"
-                    onClick={() => setShowIssueModal(false)}
-                  >
-                    {t('cards.issueModal.close')}
-                  </button>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      className="economy-btn economy-btn--secondary"
-                      onClick={() => setShowIssueModal(false)}
-                    >
-                      {t('cards.issueModal.cancel')}
-                    </button>
-                    <button
-                      type="submit"
-                      className="economy-btn economy-btn--primary"
-                    >
-                      {t('cards.issueModal.submit')}
-                    </button>
-                  </>
-                )}
-              </div>
-            </form>
-          </div>
-        </div>
+        <IssueCardModal
+          accounts={accounts}
+          onClose={() => setShowIssueModal(false)}
+          onIssued={loadData}
+        />
       )}
     </div>
   );

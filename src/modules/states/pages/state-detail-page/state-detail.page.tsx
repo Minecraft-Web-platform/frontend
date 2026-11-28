@@ -10,7 +10,6 @@ import {
 } from '../../types/states.types';
 import { statesService } from '../../services/states.service';
 import { economyService } from '../../../economy/services/economy.service';
-import { getMinecraftItemInfo } from '../../../economy/constants/minecraft-items';
 import SettlementCard from '../../components/settlement-card/settlement-card.component';
 import DecreesFeed from '../../components/decrees-feed/decrees-feed.component';
 import ElectionsWidget from '../../components/elections-widget/elections-widget.component';
@@ -27,6 +26,13 @@ import { CreateCurrencyModal } from '../../components/state-modals/CreateCurrenc
 import { CreateBankModal } from '../../components/state-modals/CreateBankModal';
 import { StateTaxModal } from '../../components/state-modals/StateTaxModal';
 import { StateRolesModal } from '../../components/state-modals/StateRolesModal';
+import { StatePresidentDashboard } from '../../components/state-detail/StatePresidentDashboard';
+import { StateCitizensSection } from '../../components/state-detail/StateCitizensSection';
+import {
+  IStateTreasuryItem,
+  StateTreasurySection,
+} from '../../components/state-detail/StateTreasurySection';
+import { StateCurrenciesSection } from '../../components/state-detail/StateCurrenciesSection';
 import { useTranslation } from 'react-i18next';
 
 
@@ -51,8 +57,7 @@ const StateDetailPage: FC = () => {
   const [diplomacy, setDiplomacy] = useState<IDiplomacy[]>([]);
   const [elections, setElections] = useState<IElection[]>([]);
   const [currencies, setCurrencies] = useState<ICurrency[]>([]);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [treasury, setTreasury] = useState<any[]>([]);
+  const [treasury, setTreasury] = useState<IStateTreasuryItem[]>([]);
   const [loading, setLoading] = useState(true);
 
   const [settlementTypes, setSettlementTypes] = useState<ISettlementType[]>([]);
@@ -411,130 +416,16 @@ const StateDetailPage: FC = () => {
 
           {/* State management panel (Leader/President only) */}
           {canPublishDecree && (
-            <div className="state-dashboard">
-              <h3 className="state-dashboard__title">
-                {t('state-detail.dashboard.title')}
-              </h3>
-              <div className="state-dashboard__cards">
-                <div className="state-dashboard__card">
-                  <div>
-                    <div className="card-title">{t('state-detail.dashboard.settlements.title')}</div>
-                    <div className="card-subtitle">
-                      {t('state-detail.dashboard.settlements.founded')}{state.settlements?.length || 0}
-                    </div>
-                  </div>
-                  <button
-                    className="card-action"
-                    onClick={() => setShowCreateSettlementModal(true)}
-                  >
-                    {t('state-detail.dashboard.settlements.btn')}
-                  </button>
-                </div>
-
-                <div className="state-dashboard__card">
-                  <div>
-                    <div className="card-title">{t('state-detail.dashboard.power.title')}</div>
-                    <div className="card-subtitle">
-                      {t('state-detail.dashboard.power.desc')}
-                    </div>
-                  </div>
-                  <button
-                    className="card-action card-action--danger"
-                    onClick={handleResignPresident}
-                  >
-                    {t('state-detail.dashboard.power.btn')}
-                  </button>
-                </div>
-
-                <div className="state-dashboard__card">
-                  <div>
-                    <div className="card-title">{t('state-detail.dashboard.bank.title')}</div>
-                    <div className="card-subtitle">
-                      {state.treasuryAccountNumber
-                        ? t('state-detail.dashboard.bank.active', { account: state.treasuryAccountNumber })
-                        : t('state-detail.dashboard.bank.inactive')}
-                    </div>
-                  </div>
-                  {!state.treasuryAccountNumber ? (
-                    <button
-                      className="card-action"
-                      onClick={() => setShowCreateBankModal(true)}
-                    >
-                      {t('state-detail.dashboard.bank.btn')}
-                    </button>
-                  ) : (
-                    <div className="card-status-ok" style={{ color: '#10b981', fontWeight: 600 }}>
-                      {t('state-detail.dashboard.bank.statusOk')}
-                    </div>
-                  )}
-                </div>
-
-                <div className="state-dashboard__card">
-                  <div>
-                    <div className="card-title">{t('state-detail.dashboard.currency.title')}</div>
-                    <div className="card-subtitle">
-                      {!state.treasuryAccountNumber
-                        ? t('state-detail.dashboard.currency.noBank')
-                        : stateCurrency
-                          ? t('state-detail.dashboard.currency.active', { name: stateCurrency.name, code: stateCurrency.code })
-                          : t('state-detail.dashboard.currency.inactive')}
-                    </div>
-                  </div>
-                  {!state.treasuryAccountNumber ? (
-                    <button
-                      className="card-action card-action--disabled"
-                      disabled
-                    >
-                      {t('state-detail.dashboard.currency.btnBank')}
-                    </button>
-                  ) : !stateCurrency ? (
-                    <button
-                      className="card-action"
-                      onClick={() => setShowCreateCurrencyModal(true)}
-                    >
-                      {t('state-detail.dashboard.currency.btnCurrency')}
-                    </button>
-                  ) : (
-                    <div className="card-status-ok" style={{ color: '#10b981', fontWeight: 600 }}>
-                      {t('state-detail.dashboard.currency.statusOk', { code: stateCurrency.code })}
-                    </div>
-                  )}
-                </div>
-
-                <div className="state-dashboard__card">
-                  <div>
-                    <div className="card-title">{t('state-detail.dashboard.taxes.title')}</div>
-                    <div className="card-subtitle">
-                      {t('state-detail.dashboard.taxes.p2p')}{state.playerToPlayerTransferFee || 0}%<br/>
-                      {t('state-detail.dashboard.taxes.p2c')}{state.playerToCompanyTransferFee || 5}%<br/>
-                      {t('state-detail.dashboard.taxes.exchange')}{state.exchangeTradingFee || 2}%
-                    </div>
-                  </div>
-                  <button
-                    className="card-action"
-                    onClick={() => setShowTaxModal(true)}
-                  >
-                    {t('state-detail.dashboard.taxes.btn')}
-                  </button>
-                </div>
-
-                <div className="state-dashboard__card">
-                  <div>
-                    <div className="card-title">{t('state-detail.dashboard.roles.title')}</div>
-                    <div className="card-subtitle">
-                      {t('state-detail.dashboard.roles.treasurer')}{state.treasurerUsername || t('state-detail.dashboard.roles.unassigned')}<br />
-                      {t('state-detail.dashboard.roles.voivode')}{state.voivodeUsername || t('state-detail.dashboard.roles.unassigned')}
-                    </div>
-                  </div>
-                  <button
-                    className="card-action"
-                    onClick={() => setShowRolesModal(true)}
-                  >
-                    {t('state-detail.dashboard.roles.btn')}
-                  </button>
-                </div>
-              </div>
-            </div>
+            <StatePresidentDashboard
+              state={state}
+              stateCurrency={stateCurrency}
+              onOpenCreateSettlement={() => setShowCreateSettlementModal(true)}
+              onResignPresident={handleResignPresident}
+              onOpenCreateBank={() => setShowCreateBankModal(true)}
+              onOpenCreateCurrency={() => setShowCreateCurrencyModal(true)}
+              onOpenTaxModal={() => setShowTaxModal(true)}
+              onOpenRolesModal={() => setShowRolesModal(true)}
+            />
           )}
 
           {diplomacy.length > 0 && (
@@ -604,172 +495,25 @@ const StateDetailPage: FC = () => {
             )}
           </div>
 
-          <div className="state-detail-page__section-title">
-            <span>
-              {t('state-detail.citizensTitle')} ({state.citizens?.length || 0})
-            </span>
-          </div>
+          <StateCitizensSection
+            citizens={state.citizens}
+            leaderUsername={state.leaderUsername}
+            currentUsername={currentUsername}
+          />
 
-          <div className="state-detail-page__citizens-grid">
-            {state.citizens && state.citizens.length > 0 ? (
-              state.citizens.map((citizen) => {
-                const isLeader =
-                  state.leaderUsername &&
-                  citizen.username.toLowerCase() ===
-                    state.leaderUsername.toLowerCase();
-                const isMe =
-                  currentUsername &&
-                  citizen.username.toLowerCase() ===
-                    currentUsername.toLowerCase();
+          <StateTreasurySection
+            treasury={treasury}
+            canPublishDecree={canPublishDecree}
+            onDigitizeTreasury={handleDigitizeTreasury}
+          />
 
-                return (
-                  <div
-                    key={citizen.id}
-                    className={`state-citizen-card ${
-                      isMe ? 'state-citizen-card--me' : ''
-                    }`}
-                  >
-                    <img
-                      src={`https://minotar.net/helm/${citizen.username}/48.png`}
-                      alt={citizen.username}
-                      className="state-citizen-card__avatar"
-                      onError={(e) => {
-                        (e.target as HTMLImageElement).src =
-                          'https://minotar.net/helm/MHF_Steve/48.png';
-                      }}
-                    />
-                    <div className="state-citizen-card__info">
-                      <div className="state-citizen-card__name">
-                        {citizen.username}{' '}
-                        {isMe && <span className="tag-me">{t('state-detail.citizensCard.me')}</span>}
-                      </div>
-                      <div
-                        className={`state-citizen-card__role ${
-                          isLeader ? 'state-citizen-card__role--leader' : ''
-                        }`}
-                      >
-                        {isLeader ? t('state-detail.citizensCard.leader') : t('state-detail.citizensCard.citizen')}
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="state-detail-page__empty-card">
-                <div className="empty-icon">👥</div>
-                <div className="empty-text">
-                  <strong>
-                    {t('state-detail.citizensEmpty.title')}
-                  </strong>
-                  <span>
-                    {t('state-detail.citizensEmpty.desc')}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="state-detail-page__section-title">
-            <span>
-              {t('state-detail.goldReserve.title')}
-            </span>
-            {canPublishDecree && (
-              <button
-                className="state-detail-page__btn"
-                onClick={handleDigitizeTreasury}
-                style={{ marginLeft: 'auto', background: '#3b82f6', color: '#fff' }}
-              >
-                {t('state-detail.goldReserve.btn')}
-              </button>
-            )}
-          </div>
-          <div className="state-detail-page__treasury-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(250px, 1fr))', gap: '16px', marginBottom: '32px' }}>
-            {treasury.length > 0 ? (
-              treasury.map((item) => {
-                const info = getMinecraftItemInfo(item.minecraftItemId);
-                return (
-                  <div key={item.id} className="state-detail-page__treasury-item">
-                    <div className="treasury-icon">{info ? info.icon : '📦'}</div>
-                    <div className="treasury-info">
-                      <div className="treasury-name">{info ? info.name : item.minecraftItemId}</div>
-                      <div className="treasury-count">{t('state-detail.goldReserve.count')}<strong>{item.quantity}{t('state-detail.goldReserve.pcs')}</strong></div>
-                    </div>
-                  </div>
-                );
-              })
-            ) : (
-              <div className="state-detail-page__empty-card" style={{ gridColumn: '1 / -1' }}>
-                <div className="empty-icon">📦</div>
-                <div className="empty-text">
-                  <strong>{t('state-detail.goldReserve.emptyTitle')}</strong>
-                  <span>{t('state-detail.goldReserve.emptyDesc')}</span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <div className="state-detail-page__section-title">
-            <span>{t('state-detail.currenciesTitle')} ({currencies.length})</span>
-            <button
-              className="state-detail-page__btn"
-              onClick={() => navigate('/economy?tab=currencies')}
-            >
-              {t('state-detail.allCurrenciesBtn')}
-            </button>
-          </div>
-
-          <div className="state-detail-page__currencies-grid">
-            {currencies.length > 0 ? (
-              currencies.map((curr) => (
-                <div key={curr.id} className="state-currency-card">
-                  <div>
-                    <div className="state-currency-card__header">
-                      <span className="code">{curr.code}</span>
-                      <span className="name">{curr.name}</span>
-                    </div>
-                    <div className="state-currency-card__meta">
-                      <div>
-                        <span>{t('state-detail.currencyCard.rate')}</span>
-                        <strong>{t('stateDetailMissed.exchangeRateInfo', { code: curr.code, rate: Number(curr.exchangeRate || 1).toFixed(4) })}</strong>
-                      </div>
-                      <div>
-                        <span>{t('state-detail.currencyCard.issued')}</span>
-                        <strong>{Number(curr.totalIssued || 0).toLocaleString('ru-RU')} {curr.code}</strong>
-                      </div>
-                      <div className="state-detail__currency-stat">
-                        <span>{t('state-detail.currencyCard.power')}</span>
-                        <strong>{calculateStatePower()}{t('stateDetailMissed.powerUnit')}</strong>
-                      </div>
-                    </div>
-                  </div>
-                  <button
-                    className="state-currency-card__link-btn"
-                    onClick={() => navigate('/economy?tab=currencies')}
-                  >
-                    {t('state-detail.currencyCard.btn')}
-                  </button>
-                </div>
-              ))
-            ) : (
-              <div className="state-detail-page__empty-card">
-                <div className="empty-icon">💰</div>
-                <div className="empty-text">
-                  <strong>{t('state-detail.currenciesEmpty.title')}</strong>
-                  <span>
-                    {t('state-detail.currenciesEmpty.desc')}
-                  </span>
-                </div>
-                {canPublishDecree && (
-                  <button
-                    className="empty-btn"
-                    onClick={() => setShowCreateCurrencyModal(true)}
-                  >
-                    {t('state-detail.currenciesEmpty.btn')}
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
+          <StateCurrenciesSection
+            currencies={currencies}
+            statePower={calculateStatePower()}
+            canPublishDecree={canPublishDecree}
+            onNavigateToCurrencies={() => navigate('/economy?tab=currencies')}
+            onOpenCreateCurrency={() => setShowCreateCurrencyModal(true)}
+          />
 
           <h3 className="state-detail-page__section-title">
             {t('state-detail.decreesTitle')}
