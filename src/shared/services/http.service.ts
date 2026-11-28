@@ -18,15 +18,17 @@ export class HttpService {
   }
 
   public createQueryLink(base: string, args: IMap): string {
-    let url = `${base}?`;
+    const searchParams = new URLSearchParams();
 
-    Object.keys(args).forEach((parameter) => {
-      if (typeof args[parameter] !== "undefined") {
-        url = `${url}&${parameter}=${String(args[parameter])}`;
+    Object.entries(args).forEach(([key, value]) => {
+      if (value !== undefined && value !== null) {
+        searchParams.append(key, String(value));
       }
     });
 
-    return url;
+    const query = searchParams.toString();
+    if (!query) return base;
+    return `${base}${base.includes("?") ? "&" : "?"}${query}`;
   }
 
   public async get<T>(url: string, config?: IHttpConfig): Promise<T> {
