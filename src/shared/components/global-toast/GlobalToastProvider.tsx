@@ -66,6 +66,14 @@ export const GlobalToastProvider: React.FC<{ children: ReactNode }> = ({ childre
 
     let eventSource: EventSource | null = null;
 
+    const closeStream = () => {
+      clearTimeout(timer);
+      if (eventSource) {
+        eventSource.close();
+        eventSource = null;
+      }
+    };
+
     // Use a small delay to handle React StrictMode double rendering
     const timer = setTimeout(() => {
       eventSource = new EventSource(`${SERVER_URL}/achievements/stream?token=${accessToken}`);
@@ -96,11 +104,13 @@ export const GlobalToastProvider: React.FC<{ children: ReactNode }> = ({ childre
       };
     }, 100);
 
+    window.addEventListener('pagehide', closeStream);
+    window.addEventListener('beforeunload', closeStream);
+
     return () => {
-      clearTimeout(timer);
-      if (eventSource) {
-        eventSource.close();
-      }
+      window.removeEventListener('pagehide', closeStream);
+      window.removeEventListener('beforeunload', closeStream);
+      closeStream();
     };
   }, [accessToken]);
 
