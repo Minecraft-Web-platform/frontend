@@ -1,7 +1,7 @@
 import { FC, FormEvent, useState } from "react";
 import "./login.page.scss";
 import Input from "../../../../shared/ui/input/input.component";
-import { useNavigate, Link } from "react-router-dom";
+import { useNavigate, Link } from "react-router";
 import Button from "../../../../shared/ui/button/button.component";
 import { authService } from "../../services/auth.service";
 import useAuthStore from "../../../../store/auth.store";

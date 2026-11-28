@@ -1,6 +1,6 @@
 import classNames from "classnames";
 import { FC, ReactNode } from "react";
-import { Link, useLocation } from "react-router-dom";
+import { Link, useLocation } from "react-router";
 import "./icon-component.component.scss";
 
 type Props = {

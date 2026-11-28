@@ -1,5 +1,5 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
+import { useLocation } from 'react-router';
 import './MapPage.scss';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import { serverService } from '../../../shared/services/server.service';

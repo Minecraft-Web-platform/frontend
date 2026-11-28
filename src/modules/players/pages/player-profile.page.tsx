@@ -1,5 +1,5 @@
 import { useEffect, useState, useMemo } from "react";
-import { useParams, Link } from "react-router-dom";
+import { useParams, Link } from "react-router";
 import useSWR from "swr";
 import Sidebar from "../../../shared/ui/sidebar/sidebar.component";
 import { playersService } from "../services/players.service";

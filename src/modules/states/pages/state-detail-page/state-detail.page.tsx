@@ -1,10 +1,10 @@
-import {  } from 'axios';
 import { FC, useEffect, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import './state-detail.page.scss';
 import {
   IDiplomacy,
   IElection,
+  ISettlementType,
   IState,
   IStateDecree,
 } from '../../types/states.types';
@@ -17,15 +17,16 @@ import ElectionsWidget from '../../components/elections-widget/elections-widget.
 import DiplomacyBadge from '../../components/diplomacy-badge/diplomacy-badge.component';
 import { TerritoriesList } from '../../components/territories-list/TerritoriesList';
 import { useMe } from '../../../../shared/hooks/use-me.hook';
+import { useToast } from '../../../../shared/hooks/use-toast.hook';
 import { ICurrency } from '../../../economy/types/economy.types';
-import {
-  MinecraftItemDropdown,
-  MinecraftEnchantDropdown,
-} from '../../../economy/components/MinecraftItemSelector';
-import { ISettlementType } from '../../types/states.types';
 import '../../../economy/economy-shared.scss';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
 import { EditStateModal } from '../../components/edit-state-modal/EditStateModal';
+import { CreateSettlementModal } from '../../components/state-modals/CreateSettlementModal';
+import { CreateCurrencyModal } from '../../components/state-modals/CreateCurrencyModal';
+import { CreateBankModal } from '../../components/state-modals/CreateBankModal';
+import { StateTaxModal } from '../../components/state-modals/StateTaxModal';
+import { StateRolesModal } from '../../components/state-modals/StateRolesModal';
 import { useTranslation } from 'react-i18next';
 
 
@@ -43,6 +44,7 @@ const StateDetailPage: FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
   const { t } = useTranslation('states');
+  const toast = useToast();
 
   const [state, setState] = useState<IState | null>(null);
   const [decrees, setDecrees] = useState<IStateDecree[]>([]);
@@ -53,37 +55,14 @@ const StateDetailPage: FC = () => {
   const [treasury, setTreasury] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
+  const [settlementTypes, setSettlementTypes] = useState<ISettlementType[]>([]);
+
   // President dashboard modals
   const [showCreateSettlementModal, setShowCreateSettlementModal] = useState(false);
-  const [settlementName, setSettlementName] = useState('');
-  const [settlementDesc, setSettlementDesc] = useState('');
-  const [settlementStatus, setSettlementStatus] = useState<'capital' | 'settlement' | 'rural'>('settlement');
-  const [settlementCenterX, setSettlementCenterX] = useState('');
-  const [settlementCenterZ, setSettlementCenterZ] = useState('');
-  const [settlementSubTypeId, setSettlementSubTypeId] = useState('');
-  const [settlementTypes, setSettlementTypes] = useState<ISettlementType[]>([]);
-  const [showProposeTypeModal, setShowProposeTypeModal] = useState(false);
-  const [newTypeName, setNewTypeName] = useState('');
-
   const [showCreateCurrencyModal, setShowCreateCurrencyModal] = useState(false);
-  const [currCode, setCurrCode] = useState('');
-  const [currName, setCurrName] = useState('');
-  const [currItemId, setCurrItemId] = useState('createdeco:gold_coin');
-  const [currKopeckItemId, setCurrKopeckItemId] = useState('createdeco:copper_coin');
-  const [currEnchantment, setCurrEnchantment] = useState('unbreaking:3');
-
   const [showCreateBankModal, setShowCreateBankModal] = useState(false);
-  const [bankName, setBankName] = useState('');
-
   const [showTaxModal, setShowTaxModal] = useState(false);
-  const [newPlayerToPlayerTax, setNewPlayerToPlayerTax] = useState('0');
-  const [newPlayerToCompanyTax, setNewPlayerToCompanyTax] = useState('5');
-  const [newExchangeFee, setNewExchangeFee] = useState('2');
-
   const [showRolesModal, setShowRolesModal] = useState(false);
-  const [newTreasurer, setNewTreasurer] = useState('');
-  const [newVoivode, setNewVoivode] = useState('');
-
   const [showEditStateModal, setShowEditStateModal] = useState(false);
 
   const { data: me } = useMe();
@@ -153,7 +132,7 @@ const StateDetailPage: FC = () => {
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);
-      alert(err?.response?.data?.message || t('state-detail.alerts.resignError'));
+      toast.error(err?.response?.data?.message || t('state-detail.alerts.resignError'));
     }
   };
 
@@ -164,7 +143,7 @@ const StateDetailPage: FC = () => {
       await loadData();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.response?.data?.message || t('state-detail.alerts.editError'));
+      toast.error(err?.response?.data?.message || t('state-detail.alerts.editError'));
     }
   };
 
@@ -176,7 +155,7 @@ const StateDetailPage: FC = () => {
       navigate('/states');
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.response?.data?.message || t('state-detail.alerts.archiveError'));
+      toast.error(err?.response?.data?.message || t('state-detail.alerts.archiveError'));
     }
   };
 
@@ -185,142 +164,15 @@ const StateDetailPage: FC = () => {
     try {
       setLoading(true);
       const res = await statesService.digitizeTreasury(id);
-      alert(res.message || t('state-detail.alerts.digitizeSuccess'));
+      toast.success(res.message || t('state-detail.alerts.digitizeSuccess'));
       loadData();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.message || t('state-detail.alerts.digitizeError'));
+      toast.error(err?.message || t('state-detail.alerts.digitizeError'));
       setLoading(false);
     }
   };
 
-
-  const handleCreateSettlement = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!id || !settlementName.trim()) return;
-    try {
-      await statesService.createSettlement({
-        stateId: id,
-        name: settlementName,
-        description: settlementDesc,
-        status: settlementStatus,
-        centerX: settlementCenterX ? parseInt(settlementCenterX, 10) : undefined,
-        centerZ: settlementCenterZ ? parseInt(settlementCenterZ, 10) : undefined,
-        ruralSubTypeId: settlementStatus === 'rural' ? settlementSubTypeId : undefined,
-      });
-      setShowCreateSettlementModal(false);
-      setSettlementName('');
-      setSettlementDesc('');
-      setSettlementCenterX('');
-      setSettlementCenterZ('');
-      setSettlementStatus('settlement');
-      setSettlementSubTypeId('');
-      loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      alert(err?.response?.data?.message || err?.message || t('state-detail.alerts.settlementError'));
-    }
-  };
-
-  const handleProposeType = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!newTypeName.trim()) return;
-    try {
-      await statesService.proposeSettlementType(newTypeName);
-      alert(t('state-detail.alerts.proposeSuccess'));
-      setShowProposeTypeModal(false);
-      setNewTypeName('');
-      // We could reload types here, but since it's not approved yet, it won't show up anyway.
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      alert(err?.response?.data?.message || err?.message || t('state-detail.alerts.proposeError'));
-    }
-  };
-
-  const handleCreateCurrency = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!id || !currCode.trim() || !currName.trim()) return;
-    if (currItemId === currKopeckItemId) {
-      alert(t('state-detail.alerts.currencySameError'));
-      return;
-    }
-    try {
-      await economyService.createCurrency({
-        stateId: id,
-        code: currCode.toUpperCase(),
-        name: currName,
-        minecraftItemId: currItemId,
-        kopeckItemId: currKopeckItemId,
-        minecraftEnchantment: currEnchantment,
-      });
-      setShowCreateCurrencyModal(false);
-      setCurrCode('');
-      setCurrName('');
-      loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      alert(err?.message || t('state-detail.alerts.currencyError'));
-    }
-  };
-
-  const handleCreateBank = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!id) return;
-    try {
-      await statesService.createNationalBank(id, {
-        name: bankName || t('stateDetailMissed.defaultBankName', { name: state?.name }),
-      });
-      setShowCreateBankModal(false);
-      setBankName('');
-      alert(t('state-detail.alerts.bankSuccess'));
-      loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      alert(err?.message || t('state-detail.alerts.bankError'));
-    }
-  };
-
-  const handleUpdateTax = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!id) return;
-    try {
-      const p2p = parseFloat(newPlayerToPlayerTax);
-      const p2c = parseFloat(newPlayerToCompanyTax);
-      const ex = parseFloat(newExchangeFee);
-      if (isNaN(p2p) || p2p < 0 || p2p > 100 || isNaN(p2c) || p2c < 0 || p2c > 100 || isNaN(ex) || ex < 0 || ex > 100) {
-        alert(t('state-detail.alerts.taxInvalid'));
-        return;
-      }
-      await statesService.updateState(id, { 
-        playerToPlayerTransferFee: p2p,
-        playerToCompanyTransferFee: p2c,
-        exchangeTradingFee: ex
-      });
-      setShowTaxModal(false);
-      alert(t('state-detail.alerts.taxSuccess'));
-      loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      alert(err?.message || t('state-detail.alerts.taxError'));
-    }
-  };
-
-  const handleUpdateRoles = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!id) return;
-    try {
-      await statesService.assignRoles(id, { 
-        treasurerUsername: newTreasurer || undefined, 
-        voivodeUsername: newVoivode || undefined 
-      });
-      setShowRolesModal(false);
-      alert(t('state-detail.alerts.rolesSuccess'));
-      loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      alert(err?.message || t('state-detail.alerts.rolesError'));
-    }
-  };
 
   const handleCreateDecree = async (title: string, content: string) => {
     if (!id) return;
@@ -459,7 +311,7 @@ const StateDetailPage: FC = () => {
                         title={t('stateDetailMissed.copyId')} 
                         onClick={() => {
                           navigator.clipboard.writeText(state.id);
-                          alert(t('state-detail.alerts.idCopied'));
+                          toast.info(t('state-detail.alerts.idCopied'));
                         }}
                       >
                         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
@@ -660,12 +512,7 @@ const StateDetailPage: FC = () => {
                   </div>
                   <button
                     className="card-action"
-                    onClick={() => {
-                      setNewPlayerToPlayerTax(String(state.playerToPlayerTransferFee || 0));
-                      setNewPlayerToCompanyTax(String(state.playerToCompanyTransferFee || 5));
-                      setNewExchangeFee(String(state.exchangeTradingFee || 2));
-                      setShowTaxModal(true);
-                    }}
+                    onClick={() => setShowTaxModal(true)}
                   >
                     {t('state-detail.dashboard.taxes.btn')}
                   </button>
@@ -681,11 +528,7 @@ const StateDetailPage: FC = () => {
                   </div>
                   <button
                     className="card-action"
-                    onClick={() => {
-                      setNewTreasurer(state.treasurerUsername || '');
-                      setNewVoivode(state.voivodeUsername || '');
-                      setShowRolesModal(true);
-                    }}
+                    onClick={() => setShowRolesModal(true)}
                   >
                     {t('state-detail.dashboard.roles.btn')}
                   </button>
@@ -941,397 +784,46 @@ const StateDetailPage: FC = () => {
             <TerritoriesList ownerType="state" ownerId={state.id} />
           </div>
 
-          {/* Settlement creation modal */}
           {showCreateSettlementModal && (
-            <div className="economy-modal-overlay">
-              <div className="economy-modal">
-                <h3 className="modal-title">{t('state-detail.modals.settlement.title')}</h3>
-                <form onSubmit={handleCreateSettlement} className="modal-form">
-                  <label>
-                    <span>{t('state-detail.modals.settlement.nameLabel')}</span>
-                    <input
-                      type="text"
-                      value={settlementName}
-                      onChange={(e) => setSettlementName(e.target.value)}
-                      placeholder={t('state-detail.modals.settlement.namePlaceholder')}
-                      required
-                    />
-                  </label>
-                  <label>
-                    <span>{t('state-detail.modals.settlement.descLabel')}</span>
-                    <input
-                      type="text"
-                      value={settlementDesc}
-                      onChange={(e) => setSettlementDesc(e.target.value)}
-                      placeholder={t('state-detail.modals.settlement.descPlaceholder')}
-                    />
-                  </label>
-                  
-                  <div style={{ display: 'flex', gap: '10px' }}>
-                    <label style={{ flex: 1 }}>
-                      <span>{t('state-detail.modals.settlement.xLabel')}</span>
-                      <input
-                        type="number"
-                        value={settlementCenterX}
-                        onChange={(e) => setSettlementCenterX(e.target.value)}
-                        placeholder="0"
-                      />
-                    </label>
-                    <label style={{ flex: 1 }}>
-                      <span>{t('state-detail.modals.settlement.zLabel')}</span>
-                      <input
-                        type="number"
-                        value={settlementCenterZ}
-                        onChange={(e) => setSettlementCenterZ(e.target.value)}
-                        placeholder="0"
-                      />
-                    </label>
-                  </div>
-
-                  <label>
-                    <span>{t('state-detail.modals.settlement.statusLabel')}</span>
-                    <select
-                      value={settlementStatus}
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-                      onChange={(e) => setSettlementStatus(e.target.value as any)}
-                      required
-                    >
-                      <option value="settlement">{t('state-detail.modals.settlement.statusOpts.settlement')}</option>
-                      <option value="rural">{t('state-detail.modals.settlement.statusOpts.rural')}</option>
-                    </select>
-                  </label>
-
-                  {settlementStatus === 'rural' && (
-                    <label>
-                      <span>{t('state-detail.modals.settlement.subTypeLabel')}</span>
-                      <div style={{ display: 'flex', gap: '10px' }}>
-                        <select
-                          value={settlementSubTypeId}
-                          onChange={(e) => setSettlementSubTypeId(e.target.value)}
-                          style={{ flex: 1 }}
-                        >
-                          <option value="">{t('state-detail.modals.settlement.subTypePlaceholder')}</option>
-                          {settlementTypes.map((type) => (
-                            <option key={type.id} value={type.id}>{type.name}</option>
-                          ))}
-                        </select>
-                        <button
-                          type="button"
-                          onClick={() => setShowProposeTypeModal(true)}
-                          className="economy-btn economy-btn--secondary"
-                          style={{ padding: '0 10px', whiteSpace: 'nowrap' }}
-                        >
-                          {t('state-detail.modals.settlement.proposeBtn')}
-                        </button>
-                      </div>
-                    </label>
-                  )}
-
-                  <div className="modal-actions">
-                    <button
-                      type="button"
-                      onClick={() => setShowCreateSettlementModal(false)}
-                      className="economy-btn economy-btn--secondary"
-                    >
-                      {t('state-detail.modals.settlement.cancelBtn')}
-                    </button>
-                    <button
-                      type="submit"
-                      className="economy-btn economy-btn--primary"
-                    >
-                      {t('state-detail.modals.settlement.submitBtn')}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
+            <CreateSettlementModal
+              stateId={state.id}
+              settlementTypes={settlementTypes}
+              onClose={() => setShowCreateSettlementModal(false)}
+              onCreated={loadData}
+            />
           )}
 
-          {/* "Suggest subtype" modal */}
-          {showProposeTypeModal && (
-            <div className="economy-modal-overlay" style={{ zIndex: 1100 }}>
-              <div className="economy-modal" style={{ maxWidth: '400px' }}>
-                <h3 className="modal-title">{t('state-detail.modals.propose.title')}</h3>
-                <p style={{ marginBottom: '15px', fontSize: '14px', color: '#666' }}>
-                  {t('state-detail.modals.propose.desc')}
-                </p>
-                <form onSubmit={handleProposeType} className="modal-form">
-                  <label>
-                    <span>{t('state-detail.modals.propose.nameLabel')}</span>
-                    <input
-                      type="text"
-                      value={newTypeName}
-                      onChange={(e) => setNewTypeName(e.target.value)}
-                      placeholder={t('state-detail.modals.propose.namePlaceholder')}
-                      required
-                      minLength={3}
-                    />
-                  </label>
-                  <div className="modal-actions">
-                    <button
-                      type="button"
-                      onClick={() => setShowProposeTypeModal(false)}
-                      className="economy-btn economy-btn--secondary"
-                    >
-                      {t('state-detail.modals.propose.cancelBtn')}
-                    </button>
-                    <button type="submit" className="economy-btn economy-btn--primary">
-                      {t('state-detail.modals.propose.submitBtn')}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
-          )}
-
-          {/* Currency issuance modal */}
           {showCreateCurrencyModal && (
-            <div className="economy-modal-overlay">
-              <div className="economy-modal">
-                <h3 className="modal-title">{t('state-detail.modals.currency.title')}</h3>
-                <form onSubmit={handleCreateCurrency} className="modal-form">
-                  <label>
-                    <span>{t('state-detail.modals.currency.codeLabel')}</span>
-                    <input
-                      type="text"
-                      value={currCode}
-                      onChange={(e) => setCurrCode(e.target.value.toUpperCase())}
-                      placeholder="REL"
-                      required
-                      maxLength={5}
-                    />
-                  </label>
-                  <label>
-                    <span>{t('state-detail.modals.currency.nameLabel')}</span>
-                    <input
-                      type="text"
-                      value={currName}
-                      onChange={(e) => setCurrName(e.target.value)}
-                      placeholder={t('state-detail.modals.currency.namePlaceholder')}
-                      required
-                    />
-                  </label>
-                  <MinecraftItemDropdown
-                    label={t('state-detail.modals.currency.mainLabel')}
-                    value={currItemId}
-                    onChange={setCurrItemId}
-                    filterType="coin"
-                    required
-                  />
-                  <MinecraftItemDropdown
-                    label={t('state-detail.modals.currency.kopeckLabel')}
-                    value={currKopeckItemId}
-                    onChange={setCurrKopeckItemId}
-                    filterType="coin"
-                    required
-                  />
-                  <MinecraftEnchantDropdown
-                    label={t('state-detail.modals.currency.enchantLabel')}
-                    value={currEnchantment}
-                    onChange={setCurrEnchantment}
-                  />
-                  <p style={{ fontSize: '13px', color: '#94a3b8', margin: '8px 0' }}>
-                    {t('state-detail.modals.currency.info')}
-                  </p>
-                  {currItemId === currKopeckItemId && (
-                    <div
-                      style={{
-                        padding: '10px 14px',
-                        borderRadius: '8px',
-                        backgroundColor: '#fee2e2',
-                        color: '#b91c1c',
-                        fontSize: '13px',
-                        fontWeight: 500,
-                        margin: '8px 0',
-                      }}
-                    >
-                      {t('state-detail.modals.currency.error')}
-                    </div>
-                  )}
-                  <div className="modal-actions">
-                    <button
-                      type="button"
-                      onClick={() => setShowCreateCurrencyModal(false)}
-                      className="economy-btn economy-btn--secondary"
-                    >
-                      {t('state-detail.modals.currency.cancelBtn')}
-                    </button>
-                    <button
-                      type="submit"
-                      className="economy-btn economy-btn--primary"
-                      disabled={currItemId === currKopeckItemId}
-                      style={{
-                        opacity: currItemId === currKopeckItemId ? 0.5 : 1,
-                        cursor: currItemId === currKopeckItemId ? 'not-allowed' : 'pointer',
-                      }}
-                    >
-                      {t('state-detail.modals.currency.submitBtn')}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
+            <CreateCurrencyModal
+              stateId={state.id}
+              onClose={() => setShowCreateCurrencyModal(false)}
+              onCreated={loadData}
+            />
           )}
 
-          {/* State bank establishment modal */}
           {showCreateBankModal && (
-            <div className="economy-modal-overlay">
-              <div className="economy-modal">
-                <h3 className="modal-title">{t('state-detail.modals.bank.title')}</h3>
-                <form onSubmit={handleCreateBank} className="modal-form">
-                  <label>
-                    <span>{t('state-detail.modals.bank.nameLabel')}</span>
-                    <input
-                      type="text"
-                      value={bankName}
-                      onChange={(e) => setBankName(e.target.value)}
-                      placeholder={t('state-detail.modals.bank.namePlaceholder', { name: state.name })}
-                    />
-                  </label>
-                  <p style={{ fontSize: '13px', color: '#94a3b8', margin: '8px 0' }}>
-                    {t('state-detail.modals.bank.info')}
-                  </p>
-                  <div className="modal-actions">
-                    <button
-                      type="button"
-                      onClick={() => setShowCreateBankModal(false)}
-                      className="economy-btn economy-btn--secondary"
-                    >
-                      {t('state-detail.modals.bank.cancelBtn')}
-                    </button>
-                    <button
-                      type="submit"
-                      className="economy-btn economy-btn--primary"
-                    >
-                      {t('state-detail.modals.bank.submitBtn')}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
+            <CreateBankModal
+              stateId={state.id}
+              stateName={state.name}
+              onClose={() => setShowCreateBankModal(false)}
+              onCreated={loadData}
+            />
           )}
 
-          {/* Tax modification modal */}
           {showTaxModal && (
-            <div className="economy-modal-overlay">
-              <div className="economy-modal">
-                <h3 className="modal-title">{t('state-detail.modals.tax.title')}</h3>
-                <form onSubmit={handleUpdateTax} className="modal-form">
-                  <label>
-                    <span>{t('state-detail.modals.tax.p2pLabel')}</span>
-                    <input
-                      type="number"
-                      value={newPlayerToPlayerTax}
-                      onChange={(e) => setNewPlayerToPlayerTax(e.target.value)}
-                      placeholder="0"
-                      min="0"
-                      max="100"
-                      step="0.1"
-                      required
-                    />
-                  </label>
-                  <label>
-                    <span>{t('state-detail.modals.tax.p2cLabel')}</span>
-                    <input
-                      type="number"
-                      value={newPlayerToCompanyTax}
-                      onChange={(e) => setNewPlayerToCompanyTax(e.target.value)}
-                      placeholder="5"
-                      min="0"
-                      max="100"
-                      step="0.1"
-                      required
-                    />
-                  </label>
-                  <label>
-                    <span>{t('state-detail.modals.tax.exchangeLabel')}</span>
-                    <input
-                      type="number"
-                      value={newExchangeFee}
-                      onChange={(e) => setNewExchangeFee(e.target.value)}
-                      placeholder="2"
-                      min="0"
-                      max="100"
-                      step="0.1"
-                      required
-                    />
-                  </label>
-                  <div className="modal-actions">
-                    <button
-                      type="button"
-                      onClick={() => setShowTaxModal(false)}
-                      className="economy-btn economy-btn--secondary"
-                    >
-                      {t('state-detail.modals.tax.cancelBtn')}
-                    </button>
-                    <button
-                      type="submit"
-                      className="economy-btn economy-btn--primary"
-                    >
-                      {t('state-detail.modals.tax.submitBtn')}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
+            <StateTaxModal
+              state={state}
+              onClose={() => setShowTaxModal(false)}
+              onSaved={loadData}
+            />
           )}
 
-          {/* Role/position management modal */}
           {showRolesModal && (
-            <div className="economy-modal-overlay">
-              <div className="economy-modal">
-                <h3 className="modal-title">{t('state-detail.modals.roles.title')}</h3>
-                <form onSubmit={handleUpdateRoles} className="modal-form">
-                  <label>
-                    <span>{t('state-detail.modals.roles.treasurerLabel')}</span>
-                    <select
-                      value={newTreasurer}
-                      onChange={(e) => setNewTreasurer(e.target.value)}
-                    >
-                      <option value="">{t('state-detail.modals.roles.unassign')}</option>
-                      {state?.citizens
-                        ?.filter(c => c.username !== state.leaderUsername && (c.username === newTreasurer || c.username !== newVoivode))
-                        .map(c => (
-                        <option key={c.id} value={c.username}>
-                          {c.username}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    <span>{t('state-detail.modals.roles.voivodeLabel')}</span>
-                    <select
-                      value={newVoivode}
-                      onChange={(e) => setNewVoivode(e.target.value)}
-                    >
-                      <option value="">{t('state-detail.modals.roles.unassign')}</option>
-                      {state?.citizens
-                        ?.filter(c => c.username !== state.leaderUsername && (c.username === newVoivode || c.username !== newTreasurer))
-                        .map(c => (
-                        <option key={c.id} value={c.username}>
-                          {c.username}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <div className="modal-actions">
-                    <button
-                      type="button"
-                      onClick={() => setShowRolesModal(false)}
-                      className="economy-btn economy-btn--secondary"
-                    >
-                      {t('state-detail.modals.roles.cancelBtn')}
-                    </button>
-                    <button
-                      type="submit"
-                      className="economy-btn economy-btn--primary"
-                    >
-                      {t('state-detail.modals.roles.submitBtn')}
-                    </button>
-                  </div>
-                </form>
-              </div>
-            </div>
+            <StateRolesModal
+              state={state}
+              onClose={() => setShowRolesModal(false)}
+              onSaved={loadData}
+            />
           )}
 
           {showEditStateModal && (

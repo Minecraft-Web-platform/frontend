@@ -16,7 +16,7 @@ export default defineConfig({
     rollupOptions: {
       output: {
         manualChunks: {
-          'vendor-react': ['react', 'react-dom', 'react-router', 'react-router-dom'],
+          'vendor-react': ['react', 'react-dom', 'react-router'],
           'vendor-charts': ['lightweight-charts'],
           'vendor-ui': ['lucide-react', 'react-spinners', 'classnames'],
           'vendor-state': ['zustand', 'swr', 'axios'],

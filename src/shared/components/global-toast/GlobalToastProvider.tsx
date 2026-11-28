@@ -1,23 +1,65 @@
-import React, { useEffect, useState, ReactNode } from 'react';
+import React, { useCallback, useEffect, useMemo, useState, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react';
 import useAuthStore from '../../../store/auth.store';
 import { IAchievement } from '../../../modules/achievements/types/achievements.types';
 import { playAchievementSound } from '../../utils/audio.utils';
+import { ToastContext, type ToastApi, type ToastVariant } from './toast.context';
 import './global-toast.scss';
 import { useShallow } from 'zustand/react/shallow';
 
-
 const SERVER_URL = import.meta.env.VITE_BACKEND_URL;
 
-interface ToastItem {
+interface AchievementToastItem {
   id: string;
   achievement: IAchievement;
 }
 
+interface NotificationToastItem {
+  id: string;
+  message: string;
+  title?: string;
+  variant: ToastVariant;
+}
+
+const VARIANT_ICONS: Record<ToastVariant, React.ReactNode> = {
+  success: <CheckCircle2 size={20} />,
+  error: <AlertCircle size={20} />,
+  warning: <AlertTriangle size={20} />,
+  info: <Info size={20} />,
+};
+
 export const GlobalToastProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
   const { t } = useTranslation('profile');
-  const { accessToken } = useAuthStore(useShallow(state => ({ accessToken: state.accessToken })));
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const { accessToken } = useAuthStore(useShallow((state) => ({ accessToken: state.accessToken })));
+  const [achievementToasts, setAchievementToasts] = useState<AchievementToastItem[]>([]);
+  const [notifications, setNotifications] = useState<NotificationToastItem[]>([]);
+
+  const dismissNotification = useCallback((id: string) => {
+    setNotifications((prev) => prev.filter((item) => item.id !== id));
+  }, []);
+
+  const show = useCallback(
+    (message: string, variant: ToastVariant = 'info', title?: string) => {
+      const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+      setNotifications((prev) => [...prev, { id, message, variant, title }]);
+      setTimeout(() => {
+        dismissNotification(id);
+      }, 4500);
+    },
+    [dismissNotification]
+  );
+
+  const toastApi = useMemo<ToastApi>(
+    () => ({
+      show,
+      success: (message, title) => show(message, 'success', title),
+      error: (message, title) => show(message, 'error', title),
+      info: (message, title) => show(message, 'info', title),
+      warning: (message, title) => show(message, 'warning', title),
+    }),
+    [show]
+  );
 
   useEffect(() => {
     if (!accessToken) return;
@@ -25,9 +67,6 @@ export const GlobalToastProvider: React.FC<{ children: ReactNode }> = ({ childre
     let eventSource: EventSource | null = null;
 
     // Use a small delay to handle React StrictMode double rendering
-    // If the component unmounts immediately (as in StrictMode), 
-    // we simply cancel the timer and avoid creating aborted requests,
-    // which Firefox reports as a CORS error with Status: null.
     const timer = setTimeout(() => {
       eventSource = new EventSource(`${SERVER_URL}/achievements/stream?token=${accessToken}`);
 
@@ -35,17 +74,16 @@ export const GlobalToastProvider: React.FC<{ children: ReactNode }> = ({ childre
         try {
           const payload = JSON.parse(event.data);
           if (payload.achievement) {
-            const newToast: ToastItem = {
+            const newToast: AchievementToastItem = {
               id: Date.now().toString(),
               achievement: payload.achievement,
             };
-            
-            setToasts((prev) => [...prev, newToast]);
-            
+
+            setAchievementToasts((prev) => [...prev, newToast]);
             playAchievementSound(payload.achievement.rarity);
 
             setTimeout(() => {
-              setToasts((prev) => prev.filter((t) => t.id !== newToast.id));
+              setAchievementToasts((prev) => prev.filter((item) => item.id !== newToast.id));
             }, 10000);
           }
         } catch (err) {
@@ -67,12 +105,32 @@ export const GlobalToastProvider: React.FC<{ children: ReactNode }> = ({ childre
   }, [accessToken]);
 
   return (
-    <>
+    <ToastContext.Provider value={toastApi}>
       {children}
       <div className="toast-container">
-        {toasts.map((toast) => {
+        {notifications.map((item) => (
+          <div key={item.id} className={`app-toast app-toast--${item.variant}`} role="status">
+            <div className="app-toast__icon">{VARIANT_ICONS[item.variant]}</div>
+            <div className="app-toast__content">
+              {item.title && <h4>{item.title}</h4>}
+              <p>{item.message}</p>
+            </div>
+            <button
+              type="button"
+              className="app-toast__close"
+              onClick={() => dismissNotification(item.id)}
+              aria-label="Close"
+            >
+              <X size={16} />
+            </button>
+          </div>
+        ))}
+
+        {achievementToasts.map((toast) => {
           const rarity = toast.achievement.rarity || 'common';
-          const rarityLabel = t(`achievements.rarities.${rarity}`, { defaultValue: t('achievements.unlocked') });
+          const rarityLabel = t(`achievements.rarities.${rarity}`, {
+            defaultValue: t('achievements.unlocked'),
+          });
 
           return (
             <div key={toast.id} className={`achievement-toast rarity-${rarity}`}>
@@ -91,6 +149,6 @@ export const GlobalToastProvider: React.FC<{ children: ReactNode }> = ({ childre
           );
         })}
       </div>
-    </>
+    </ToastContext.Provider>
   );
 };

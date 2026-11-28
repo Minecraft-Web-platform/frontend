@@ -1,6 +1,6 @@
 import { FC, useEffect, useState } from 'react';
 import useAuthStore from '../../../../store/auth.store';
-import { useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router';
 import './settlements-list.page.scss';
 import { ISettlement, IState, ISettlementType } from '../../types/states.types';
 import { statesService } from '../../services/states.service';

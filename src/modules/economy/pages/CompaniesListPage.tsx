@@ -13,7 +13,7 @@ import { CreateCompanyModal } from '../components/CreateCompanyModal';
 import { IpoModal } from '../components/IpoModal';
 import { DividendModal } from '../components/DividendModal';
 import '../economy-shared.scss';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router';
 import { useShallow } from 'zustand/react/shallow';
 
 
