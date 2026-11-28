@@ -1,21 +1,12 @@
 import "./business-certificate.component.scss";
 import { PlayerType } from "../types/player.type";
 import { useTranslation } from "react-i18next";
+import { normalizePlayerDate } from "../utils/format-date.util";
 
 interface BusinessCertificateProps {
   player: PlayerType;
   companiesCount: number;
 }
-
-const normalizeDate = (dateToNormalize: string): string => {
-  if (!dateToNormalize) return "-";
-  const cleanDate = dateToNormalize.split('[')[0];
-  const date = new Date(cleanDate);
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const year = date.getUTCFullYear();
-  return `${day}.${month}.${year}`;
-};
 
 const BusinessCertificateComponent = ({ player, companiesCount }: BusinessCertificateProps) => {
   const { t } = useTranslation('player-profile');
@@ -57,7 +48,7 @@ const BusinessCertificateComponent = ({ player, companiesCount }: BusinessCertif
 
         <div className="info-row">
           <span className="label">{t('certificate.registrationLabel')}</span>
-          <span className="value">{normalizeDate(player.registrationDate)}</span>
+          <span className="value">{normalizePlayerDate(player.registrationDate)}</span>
         </div>
 
         <div className="seal-area">

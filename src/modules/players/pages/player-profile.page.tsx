@@ -14,6 +14,7 @@ import { IUserAchievement } from "../../achievements/types/achievements.types";
 import { ICompany } from "../../economy/types/economy.types";
 import useAuthStore from "../../../store/auth.store";
 import { useTranslation } from "react-i18next";
+import { normalizePlayerDate } from "../utils/format-date.util";
 
 const generateGradient = (name: string) => {
   let hash = 0;
@@ -23,15 +24,6 @@ const generateGradient = (name: string) => {
   const hue1 = Math.abs(hash % 360);
   const hue2 = Math.abs((hash + 40) % 360);
   return `linear-gradient(135deg, hsl(${hue1}, 70%, 80%), hsl(${hue2}, 70%, 70%))`;
-};
-
-const normalizeDate = (dateToNormalize: string): string => {
-  const cleanDate = dateToNormalize.split('[')[0];
-  const date = new Date(cleanDate);
-  const day = String(date.getUTCDate()).padStart(2, "0");
-  const month = String(date.getUTCMonth() + 1).padStart(2, "0");
-  const year = date.getUTCFullYear();
-  return `${day}.${month}.${year}`;
 };
 
 const PlayerProfilePage = () => {
@@ -101,7 +93,7 @@ const PlayerProfilePage = () => {
   const getLastLoginText = (dateString?: string) => {
     if (!dateString) return t('neverPlayed');
     if (dateString.startsWith("1970") || dateString === "0") return t('neverPlayed');
-    return normalizeDate(dateString);
+    return normalizePlayerDate(dateString);
   };
 
   if (loading) {
@@ -227,7 +219,7 @@ const PlayerProfilePage = () => {
                   <h3>{t('info.identification')}</h3>
                   <p><span className="label">{t('info.nickname')}</span> {player.username}</p>
                   <p><span className="label">{t('info.uuid')}</span> {player.uuid}</p>
-                  <p><span className="label">{t('info.registrationDate')}</span> {normalizeDate(player.registrationDate)}</p>
+                  <p><span className="label">{t('info.registrationDate')}</span> {normalizePlayerDate(player.registrationDate)}</p>
                   <p><span className="label">{t('info.lastLogin')}</span> {getLastLoginText(player.lastLoginDate)}</p>
                   <p><span className="label">{t('info.email')}</span> {player.emailIsConfirmed ? t('info.emailConfirmed') : t('info.emailNotConfirmed')}</p>
                 </div>

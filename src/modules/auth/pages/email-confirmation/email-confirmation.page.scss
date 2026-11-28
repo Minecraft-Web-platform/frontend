@@ -20,13 +20,16 @@
     padding: 32px 24px;
   }
 
-  background-color: #f6f8fa;
+  background-color: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
   font-family: sans-serif;
 
   h1 {
     font-family: "Minecraft";
     text-align: center;
     margin-bottom: 16px;
+    color: var(--text-primary);
   }
 
   h3 {
@@ -36,7 +39,7 @@
   }
 
   p {
-    color: rgb(77, 77, 77);
+    color: var(--text-secondary);
     max-width: 450px;
     font-size: 20px;
     text-align: center;

@@ -2,6 +2,7 @@
 import "./player-passport.component.scss";
 import { PlayerType } from "../types/player.type";
 import { useTranslation } from "react-i18next";
+import { normalizePlayerDate } from "../utils/format-date.util";
 
 interface PlayerPassportProps {
   player: PlayerType;
@@ -62,7 +63,7 @@ const PlayerPassportComponent = ({ player }: PlayerPassportProps) => {
           </div>
           <div className="detail-row" style={{ marginTop: "10px" }}>
             <span className="label">{t("players.passport.issued")}</span>{" "}
-            {new Date().toLocaleDateString('ru-RU')}
+            {normalizePlayerDate(player.registrationDate)}
           </div>
           <div className="detail-row">
             <span className="label">{t("players.passport.validUntil")}</span> 01.10.2028
