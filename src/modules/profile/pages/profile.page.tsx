@@ -3,6 +3,7 @@ import useSWR from "swr";
 import { TerritoriesList } from "../../states/components/territories-list/TerritoriesList";
 import Sidebar from "../../../shared/ui/sidebar/sidebar.component";
 import { profileService } from "../services/profile.service";
+import { useMe } from "../../../shared/hooks/use-me.hook";
 import useAuthStore from "../../../store/auth.store";
 import "./profile.page.scss";
 import { PropagateLoader } from "react-spinners";
@@ -21,24 +22,20 @@ const Profile: FC = () => {
   const navigate = useNavigate();
   const { t } = useTranslation('profile');
 
-  const { data: info, isLoading: loading, mutate } = useSWR(
-    "profile/me",
-    () => profileService.getInfoAboutMe(),
-    {
-      onSuccess: (data) => {
-        if (data.role) {
-          setRoleInfo(
-            data.role,
-            data.role === "admin" || data.isAdmin === true,
-            data.role === "economist" ||
-            data.role === "admin" ||
-            data.isEconomist === true
-          );
-        }
-        setBanInfo(data.isBanned || false, data.banReason || null);
-      },
-    }
-  );
+  const { data: info, isLoading: loading, mutate } = useMe({
+    onSuccess: (data) => {
+      if (data.role) {
+        setRoleInfo(
+          data.role,
+          data.role === "admin" || data.isAdmin === true,
+          data.role === "economist" ||
+          data.role === "admin" ||
+          data.isEconomist === true
+        );
+      }
+      setBanInfo(data.isBanned || false, data.banReason || null);
+    },
+  });
 
   const { data: achievements } = useSWR(
     info?.username ? `achievements/user/${info.username}` : null,

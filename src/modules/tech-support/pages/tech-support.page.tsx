@@ -1,7 +1,7 @@
 import { serverService } from "../../../shared/services/server.service";
 import { FC, FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
-import { profileService } from "../../profile/services/profile.service";
+import { useMe } from "../../../shared/hooks/use-me.hook";
 import "./tech-support.page.scss";
 
 import Sidebar from "../../../shared/ui/sidebar/sidebar.component";
@@ -27,7 +27,6 @@ const TechSupportPage: FC = () => {
   
   const [isSuccess, setIsSuccess] = useState<boolean>(false);
   const [isError, setIsError] = useState<boolean>(false);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   
   const [isOnline, setIsOnline] = useState<boolean | null>(null);
@@ -35,6 +34,7 @@ const TechSupportPage: FC = () => {
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
   const [pendingTypes, setPendingTypes] = useState<ISettlementType[]>([]);
   const { t } = useTranslation("tech-support-page");
+  const { data: me, isLoading } = useMe();
   
   const faqs = t("faqItems", { returnObjects: true }) as { q: string; a: string }[];
 
@@ -45,20 +45,17 @@ const TechSupportPage: FC = () => {
   };
 
   useEffect(() => {
-    profileService
-      .getInfoAboutMe()
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .then((res: any) => {
-        setUsername(res.username);
-        setEmail(res.email);
-        setEmailIsConfirmed(res.emailIsConfirmed);
-        if (res.role === 'admin' || res.isAdmin) {
-          setIsAdmin(true);
-          loadPendingTypes();
-        }
-      })
-      .finally(() => setIsLoading(false));
+    if (!me) return;
+    setUsername(me.username);
+    setEmail(me.email || "");
+    setEmailIsConfirmed(me.emailIsConfirmed);
+    if (me.role === 'admin' || me.isAdmin) {
+      setIsAdmin(true);
+      loadPendingTypes();
+    }
+  }, [me]);
 
+  useEffect(() => {
     serverService.getPing()
       .then((res) => setIsOnline(res.running))
       .catch(() => setIsOnline(false));

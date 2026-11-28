@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { PropertyCategory, PropertyOwnerType, ICompany, ICurrency } from '../types/economy.types';
 import { getMinecraftItemInfo } from '../constants/minecraft-items';
 import { economyService } from '../services/economy.service';
-import { profileService } from '../../profile/services/profile.service';
+import { useMe } from '../../../shared/hooks/use-me.hook';
 import { statesService } from '../../states/services/states.service';
 import { useMyProperties, useMarketProperties } from '../hooks/useEconomyData';
 import { PropagateLoader } from 'react-spinners';
@@ -112,13 +112,23 @@ export const PropertiesPage: React.FC = () => {
     });
   }, [territories, editOwnerType, editOwnerId, myUuid, editStateId, editPropertyId]);
 
-  useEffect(() => {
-    loadUser();
-  }, []);
+  const { data: me, error: meError } = useMe();
 
-  const loadUser = async () => {
+  useEffect(() => {
+    if (meError) {
+      console.error(meError);
+      setError(t('properties.profileLoadError'));
+    }
+  }, [meError, t]);
+
+  useEffect(() => {
+    if (!me) return;
+    loadUserData(me);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [me]);
+
+  const loadUserData = async (data: NonNullable<typeof me>) => {
     try {
-      const data = await profileService.getInfoAboutMe();
       setMyUuid(data.uuid);
       if (data.stateId) {
         setMyStateId(data.stateId);
@@ -143,8 +153,8 @@ export const PropertiesPage: React.FC = () => {
         const companies = await economyService.getAllCompanies({ ownerUsername: data.username });
         setMyCompanies(companies);
       }
-      
-      statesService.getTerritories().then(data => setTerritories(data)).catch(console.error);
+
+      statesService.getTerritories().then(territoriesData => setTerritories(territoriesData)).catch(console.error);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
       console.error(err);

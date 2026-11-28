@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { ICurrency } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import { CurrencyCard } from '../components/CurrencyCard';
-import { profileService } from '../../profile/services/profile.service';
+import { useMe } from '../../../shared/hooks/use-me.hook';
 import { statesService, IState } from '../../states';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import '../economy-shared.scss';
@@ -14,7 +14,8 @@ export const CurrenciesPage: React.FC<{ embedded?: boolean }> = ({
   const { t } = useTranslation('economy');
   const [currencies, setCurrencies] = useState<ICurrency[]>([]);
   const [states, setStates] = useState<IState[]>([]);
-  const [currentUsername, setCurrentUsername] = useState<string | null>(null);
+  const { data: me } = useMe();
+  const currentUsername = me?.username ?? null;
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -26,14 +27,12 @@ export const CurrenciesPage: React.FC<{ embedded?: boolean }> = ({
     try {
       setLoading(true);
       setError(null);
-      const [currRes, statesRes, meRes] = await Promise.all([
+      const [currRes, statesRes] = await Promise.all([
         economyService.getAllCurrencies(),
         statesService.getStates().catch(() => [] as IState[]),
-        profileService.getInfoAboutMe().catch(() => null),
       ]);
       setCurrencies(currRes);
       setStates(statesRes);
-      setCurrentUsername(meRes ? meRes.username : null);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (e: any) {
       setError(e?.message || t('currencies.errorLoading'));

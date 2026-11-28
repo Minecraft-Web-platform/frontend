@@ -9,12 +9,10 @@ import { CompanyServicesTab } from '../components/CompanyServicesTab';
 import { CompanyOrdersTab } from '../components/CompanyOrdersTab';
 import { useCurrencies } from '../hooks/useEconomyData';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
-import useAuthStore from '../../../store/auth.store';
-import { profileService } from '../../profile/services/profile.service';
+import { useMe } from '../../../shared/hooks/use-me.hook';
 import { EditCompanyModal } from '../components/edit-company-modal/EditCompanyModal';
 import { TerritoriesList } from '../../states/components/territories-list/TerritoriesList';
 import './CompanyDetailPage.scss';
-import { useShallow } from 'zustand/react/shallow';
 
 
 export const CompanyDetailPage: React.FC = () => {
@@ -26,8 +24,8 @@ export const CompanyDetailPage: React.FC = () => {
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'overview' | 'services' | 'orders' | 'territories'>('overview');
   const [showEditCompanyModal, setShowEditCompanyModal] = useState(false);
-  const { isAuthenticated } = useAuthStore(useShallow(state => ({ isAuthenticated: state.isAuthenticated })));
-  const [currentUsername, setCurrentUsername] = useState<string | null>(null);
+  const { data: me } = useMe();
+  const currentUsername = me?.username ?? null;
   const { data: currenciesList = [] } = useCurrencies();
 
   let currencyCode = t('companies.unit');
@@ -35,17 +33,6 @@ export const CompanyDetailPage: React.FC = () => {
     const currency = currenciesList.find(c => c.stateId === company.exchangeStateId);
     if (currency) currencyCode = currency.code;
   }
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      profileService
-        .getInfoAboutMe()
-        .then((res) => setCurrentUsername(res.username))
-        .catch(() => setCurrentUsername(null));
-    } else {
-      setCurrentUsername(null);
-    }
-  }, [isAuthenticated]);
 
   const fetchCompanyAndServices = () => {
     setLoading(true);

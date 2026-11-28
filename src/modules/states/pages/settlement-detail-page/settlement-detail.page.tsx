@@ -15,10 +15,9 @@ import { EditSettlementModal } from '../../components/edit-settlement-modal/Edit
 import StreetsManager from '../../components/streets-manager/streets-manager.component';
 import { TerritoriesList } from '../../components/territories-list/TerritoriesList';
 import useAuthStore from '../../../../store/auth.store';
-import { profileService } from '../../../profile/services/profile.service';
+import { useMe } from '../../../../shared/hooks/use-me.hook';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
 import { useTranslation } from 'react-i18next';
-import { useShallow } from 'zustand/react/shallow';
 
 
 const SettlementDetailPage: FC = () => {
@@ -34,19 +33,9 @@ const SettlementDetailPage: FC = () => {
   const [applying, setApplying] = useState(false);
   const { t } = useTranslation('states');
 
-  const { isAuthenticated, isAdmin } = useAuthStore(useShallow(state => ({ isAuthenticated: state.isAuthenticated, isAdmin: state.isAdmin })));
-  const [currentUsername, setCurrentUsername] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      profileService
-        .getInfoAboutMe()
-        .then((res) => setCurrentUsername(res.username))
-        .catch(() => setCurrentUsername(null));
-    } else {
-      setCurrentUsername(null);
-    }
-  }, [isAuthenticated]);
+  const isAdmin = useAuthStore(state => state.isAdmin);
+  const { data: me } = useMe();
+  const currentUsername = me?.username ?? null;
 
   const isMayor =
     Boolean(settlement?.mayorUsername) &&

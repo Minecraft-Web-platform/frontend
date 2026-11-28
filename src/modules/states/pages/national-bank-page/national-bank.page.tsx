@@ -6,7 +6,7 @@ import { statesService } from '../../services/states.service';
 import { economyService } from '../../../economy/services/economy.service';
 import { IAccount, IIpoRequest } from '../../../economy/types/economy.types';
 import useAuthStore from '../../../../store/auth.store';
-import { profileService } from '../../../profile/services/profile.service';
+import { useMe } from '../../../../shared/hooks/use-me.hook';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
 import { AccountCard } from '../../../economy/components/AccountCard';
 import '../../../economy/economy-shared.scss';
@@ -14,7 +14,6 @@ import './national-bank.page.scss';
 import { useTranslation } from 'react-i18next';
 import { PropagateLoader } from 'react-spinners';
 import Button from '../../../../shared/ui/button/button.component';
-import { useShallow } from 'zustand/react/shallow';
 
 
 const NationalBankPage: FC = () => {
@@ -26,18 +25,10 @@ const NationalBankPage: FC = () => {
   const [ipoRequests, setIpoRequests] = useState<IIpoRequest[]>([]);
   const [loading, setLoading] = useState(true);
 
-  const { isAuthenticated, isAdmin } = useAuthStore(useShallow(state => ({ isAuthenticated: state.isAuthenticated, isAdmin: state.isAdmin })));
-  const [currentUsername, setCurrentUsername] = useState<string | null>(null);
+  const isAdmin = useAuthStore(state => state.isAdmin);
+  const { data: me } = useMe();
+  const currentUsername = me?.username ?? null;
   const { t } = useTranslation('states');
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      profileService
-        .getInfoAboutMe()
-        .then((res) => setCurrentUsername(res.username))
-        .catch(() => setCurrentUsername(null));
-    }
-  }, [isAuthenticated]);
 
   const loadData = async () => {
     if (!id || !currentUsername) return;

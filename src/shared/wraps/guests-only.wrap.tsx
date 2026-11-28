@@ -1,11 +1,10 @@
-import React from "react";
-import { Navigate } from "react-router-dom";
+import type { ReactNode } from "react";
+import { Navigate, Outlet } from "react-router";
+import { useShallow } from "zustand/react/shallow";
 import useAuthStore from "../../store/auth.store";
-import { useShallow } from 'zustand/react/shallow';
-
 
 type GuestOnlyProps = {
-  children: React.ReactNode;
+  children?: ReactNode;
   redirectTo?: string;
 };
 
@@ -13,11 +12,13 @@ export default function GuestOnly({
   children,
   redirectTo = "/profile",
 }: GuestOnlyProps) {
-  const { isAuthenticated } = useAuthStore(useShallow(state => ({ isAuthenticated: state.isAuthenticated })));
+  const { isAuthenticated } = useAuthStore(
+    useShallow((state) => ({ isAuthenticated: state.isAuthenticated }))
+  );
 
   if (isAuthenticated) {
     return <Navigate to={redirectTo} replace />;
   }
 
-  return <>{children}</>;
+  return <>{children ?? <Outlet />}</>;
 }

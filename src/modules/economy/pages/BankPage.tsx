@@ -3,7 +3,7 @@ import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import { economyService } from '../services/economy.service';
-import { profileService } from '../../profile/services/profile.service';
+import { useMe } from '../../../shared/hooks/use-me.hook';
 import { useMyAccounts, useMyTransfers, useCurrencies, useStates } from '../hooks/useEconomyData';
 import { BankAccountsList } from '../components/BankAccountsList';
 import { TransferModal } from '../components/TransferModal';
@@ -21,6 +21,7 @@ export const BankPage: React.FC<{ embedded?: boolean }> = ({
   const { data: currencies = [], isLoading: loadingCurrencies } = useCurrencies();
   const { data: statesList = [], isLoading: loadingStates } = useStates();
 
+  const { data: me } = useMe();
   const [myStateId, setMyStateId] = useState<string | null>(null);
 
   const [showCreateAccount, setShowCreateAccount] = useState(false);
@@ -28,28 +29,28 @@ export const BankPage: React.FC<{ embedded?: boolean }> = ({
   const [transferFrom, setTransferFrom] = useState('');
 
   const loading = loadingAccounts || loadingTransfers || loadingCurrencies || loadingStates;
-  
+
   useEffect(() => {
-    // Fetch user state ID
-    const fetchUserState = async () => {
-      try {
-        const [meRes, ctRes] = await Promise.all([
-          profileService.getInfoAboutMe().catch(() => null),
-          statesService.getSettlements().catch(() => [] as ISettlement[])
-        ]);
-        let userStateId = meRes?.stateId || null;
-        if (!userStateId && meRes?.settlementId) {
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-          const cObj = ctRes.find((c: any) => c.id === meRes.settlementId);
-          if (cObj?.stateId) userStateId = cObj.stateId;
-        }
-        setMyStateId(userStateId);
-      } catch (e) {
+    if (!me) return;
+    if (me.stateId) {
+      setMyStateId(me.stateId);
+      return;
+    }
+    if (!me.settlementId) {
+      setMyStateId(null);
+      return;
+    }
+
+    statesService
+      .getSettlements()
+      .then((ctRes) => {
+        const settlement = ctRes.find((c: ISettlement) => c.id === me.settlementId);
+        setMyStateId(settlement?.stateId || null);
+      })
+      .catch((e) => {
         console.error('Failed to fetch user state', e);
-      }
-    };
-    fetchUserState();
-  }, []);
+      });
+  }, [me]);
 
   const handleCreateCard = async (accountId: string) => {
     try {

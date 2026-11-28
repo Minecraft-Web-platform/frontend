@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { CompanyCard } from '../components/CompanyCard';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import useAuthStore from '../../../store/auth.store';
+import { useMe } from '../../../shared/hooks/use-me.hook';
 import { profileService } from '../../profile/services/profile.service';
 import { ISettlement } from '../../states';
 import { useAllCompanies, useStates, useCurrencies } from '../hooks/useEconomyData';
@@ -22,6 +23,7 @@ export const CompaniesListPage: React.FC<{ embedded?: boolean }> = ({
   const { t } = useTranslation('economy');
   const navigate = useNavigate();
   const { isAuthenticated, accessToken } = useAuthStore(useShallow(state => ({ isAuthenticated: state.isAuthenticated, accessToken: state.accessToken })));
+  const { data: cachedMe } = useMe();
   
   const { data: companies = [], isLoading: loadingCompanies, mutate: mutateCompanies } = useAllCompanies();
   const { data: statesList = [] } = useStates();
@@ -53,7 +55,7 @@ export const CompaniesListPage: React.FC<{ embedded?: boolean }> = ({
     }
     try {
       const [me, ctRes] = await Promise.all([
-        profileService.getInfoAboutMe(),
+        cachedMe ? Promise.resolve(cachedMe) : profileService.getInfoAboutMe(),
         statesService.getSettlements().catch(() => [] as ISettlement[]),
       ]);
       if (!me.emailIsConfirmed) {

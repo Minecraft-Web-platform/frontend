@@ -16,8 +16,7 @@ import DecreesFeed from '../../components/decrees-feed/decrees-feed.component';
 import ElectionsWidget from '../../components/elections-widget/elections-widget.component';
 import DiplomacyBadge from '../../components/diplomacy-badge/diplomacy-badge.component';
 import { TerritoriesList } from '../../components/territories-list/TerritoriesList';
-import useAuthStore from '../../../../store/auth.store';
-import { profileService } from '../../../profile/services/profile.service';
+import { useMe } from '../../../../shared/hooks/use-me.hook';
 import { ICurrency } from '../../../economy/types/economy.types';
 import {
   MinecraftItemDropdown,
@@ -28,7 +27,6 @@ import '../../../economy/economy-shared.scss';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
 import { EditStateModal } from '../../components/edit-state-modal/EditStateModal';
 import { useTranslation } from 'react-i18next';
-import { useShallow } from 'zustand/react/shallow';
 
 
 const formatAccountNumber = (treasuryAccount: { id: string, balance: number, currencyCode: string } | string | null | undefined, t?: (key: string) => string) => {
@@ -88,19 +86,8 @@ const StateDetailPage: FC = () => {
 
   const [showEditStateModal, setShowEditStateModal] = useState(false);
 
-  const { isAuthenticated } = useAuthStore(useShallow(state => ({ isAuthenticated: state.isAuthenticated })));
-  const [currentUsername, setCurrentUsername] = useState<string | null>(null);
-
-  useEffect(() => {
-    if (isAuthenticated) {
-      profileService
-        .getInfoAboutMe()
-        .then((res) => setCurrentUsername(res.username))
-        .catch(() => setCurrentUsername(null));
-    } else {
-      setCurrentUsername(null);
-    }
-  }, [isAuthenticated]);
+  const { data: me } = useMe();
+  const currentUsername = me?.username ?? null;
 
   const loadData = async () => {
     if (!id) return;
