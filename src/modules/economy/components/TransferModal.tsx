@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import { IAccount } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 
@@ -49,9 +50,8 @@ export const TransferModal: React.FC<TransferModalProps> = ({
         description: transferComment || undefined,
       });
       onSuccess();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.message || t('transferModal.error'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('transferModal.error')));
     } finally {
       setLoading(false);
     }

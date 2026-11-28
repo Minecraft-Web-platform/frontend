@@ -2,13 +2,14 @@ import { FC, useEffect, useState } from 'react';
 import useAuthStore from '../../../../store/auth.store';
 import { useSearchParams } from 'react-router';
 import './settlements-list.page.scss';
-import { ISettlement, IState, ISettlementType } from '../../types/states.types';
 import { statesService } from '../../services/states.service';
+import { useSettlementsList } from '../../hooks/useStatesData';
 import SettlementCard from '../../components/settlement-card/settlement-card.component';
 import { ImageUploader } from '../../../../shared/ui/image-uploader/ImageUploader';
 import { MapColorPicker } from '../../components/map-color-picker/MapColorPicker';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -16,13 +17,10 @@ import { useShallow } from 'zustand/react/shallow';
 const SettlementsListPage: FC = () => {
   const toast = useToast();
   const [searchParams] = useSearchParams();
-  const [settlements, setSettlements] = useState<ISettlement[]>([]);
-  const [states, setStates] = useState<IState[]>([]);
   const [search, setSearch] = useState('');
   const [selectedStateId, setSelectedStateId] = useState<string>(
     searchParams.get('stateId') || '',
   );
-  const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Modal form
@@ -33,30 +31,17 @@ const SettlementsListPage: FC = () => {
   const [color, setColor] = useState('');
   const [status, setStatus] = useState<'settlement' | 'rural'>('settlement');
   const [ruralSubTypeId, setRuralSubTypeId] = useState('');
-  const [settlementTypes, setSettlementTypes] = useState<ISettlementType[]>([]);
   const [creating, setCreating] = useState(false);
   const { t } = useTranslation('states');
 
   const { isAdmin } = useAuthStore(useShallow(state => ({ isAdmin: state.isAdmin })));
 
-  const loadData = async () => {
-    setLoading(true);
-    try {
-      const [settlementsData, statesData, typesData] = await Promise.all([
-        statesService.getSettlements(selectedStateId || undefined),
-        statesService.getStates(),
-        statesService.getSettlementTypes()
-      ]);
-      setSettlements(settlementsData);
-      setStates(statesData);
-      setSettlementTypes(typesData);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
+  const { data, isLoading: loading, mutate: loadData } = useSettlementsList(
+    selectedStateId || undefined,
+  );
+  const settlements = data?.settlements ?? [];
+  const states = data?.states ?? [];
+  const settlementTypes = data?.settlementTypes ?? [];
 
   useEffect(() => {
     const paramStateId = searchParams.get('stateId');
@@ -65,11 +50,6 @@ const SettlementsListPage: FC = () => {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [searchParams]);
-
-  useEffect(() => {
-    loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [selectedStateId]);
 
   const handleCreateSettlement = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -95,10 +75,9 @@ const SettlementsListPage: FC = () => {
       setRuralSubTypeId('');
       setShowCreateModal(false);
       await loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(t('settlementsList.errors.create'));
+      toast.error(getErrorMessage(err, t('settlementsList.errors.create')));
     } finally {
       setCreating(false);
     }
@@ -194,8 +173,7 @@ const SettlementsListPage: FC = () => {
                       folder="states/flags"
                       label={t('settlementsList.createModal.flagLabel')}
                       value={flagUrl}
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-                      onChange={(url: any) => setFlagUrl(url as string)}
+                      onChange={(url) => setFlagUrl(url)}
                     />
                   </div>
                   <div style={{ marginBottom: '15px' }}>
@@ -209,8 +187,7 @@ const SettlementsListPage: FC = () => {
                   <div style={{ marginBottom: '15px' }}>
                     <select
                       value={status}
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-                      onChange={(e) => setStatus(e.target.value as any)}
+                      onChange={(e) => setStatus(e.target.value as 'settlement' | 'rural')}
                     >
                       <option value="settlement">{t('settlementsList.createModal.types.settlement')}</option>
                       <option value="rural">{t('settlementsList.createModal.types.rural')}</option>

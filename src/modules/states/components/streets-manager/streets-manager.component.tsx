@@ -1,10 +1,10 @@
-import { AxiosError } from 'axios';
 import React, { useState, useEffect } from 'react';
 import './streets-manager.component.scss';
 import { IStreet } from '../../types/states.types';
 import { statesService } from '../../services/states.service';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 
 interface StreetsManagerProps {
   settlementId: string;
@@ -25,8 +25,7 @@ const StreetsManager: React.FC<StreetsManagerProps> = ({ settlementId, isMayorOr
       setLoading(true);
       const data = await statesService.getStreets(settlementId);
       setStreets(data || []);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to load streets', err);
     } finally {
       setLoading(false);
@@ -47,9 +46,8 @@ const StreetsManager: React.FC<StreetsManagerProps> = ({ settlementId, isMayorOr
       await statesService.createStreet(settlementId, newStreetName);
       setNewStreetName('');
       loadStreets();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || (err as Error).message || t('streetsManager.errors.create'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('streetsManager.errors.create')));
     }
   };
 
@@ -60,9 +58,8 @@ const StreetsManager: React.FC<StreetsManagerProps> = ({ settlementId, isMayorOr
       setEditingStreetId(null);
       setEditStreetName('');
       loadStreets();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || (err as Error).message || t('streetsManager.errors.update'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('streetsManager.errors.update')));
     }
   };
 
@@ -71,9 +68,8 @@ const StreetsManager: React.FC<StreetsManagerProps> = ({ settlementId, isMayorOr
     try {
       await statesService.deleteStreet(settlementId, streetId);
       loadStreets();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || (err as Error).message || t('streetsManager.errors.delete'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('streetsManager.errors.delete')));
     }
   };
 

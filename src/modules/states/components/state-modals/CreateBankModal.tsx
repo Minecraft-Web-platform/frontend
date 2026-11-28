@@ -1,6 +1,7 @@
 import { FC, FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { statesService } from '../../services/states.service';
 
 interface CreateBankModalProps {
@@ -29,9 +30,8 @@ export const CreateBankModal: FC<CreateBankModalProps> = ({
       onClose();
       toast.success(t('state-detail.alerts.bankSuccess'));
       onCreated();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.message || t('state-detail.alerts.bankError'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('state-detail.alerts.bankError')));
     }
   };
 

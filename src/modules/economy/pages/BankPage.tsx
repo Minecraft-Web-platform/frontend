@@ -1,10 +1,10 @@
-import {  } from 'axios';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import { economyService } from '../services/economy.service';
 import { useMe } from '../../../shared/hooks/use-me.hook';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import { useMyAccounts, useMyTransfers, useCurrencies, useStates } from '../hooks/useEconomyData';
 import { BankAccountsList } from '../components/BankAccountsList';
 import { TransferModal } from '../components/TransferModal';
@@ -58,9 +58,8 @@ export const BankPage: React.FC<{ embedded?: boolean }> = ({
     try {
       await economyService.issueCard({ accountId });
       mutateAccounts();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.message || t('bankPage.issueCardError'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('bankPage.issueCardError')));
     }
   };
 

@@ -1,4 +1,3 @@
-import {  } from 'axios';
 import React, { useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { useTranslation } from 'react-i18next';
@@ -11,6 +10,7 @@ import { useCurrencies } from '../hooks/useEconomyData';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import { useMe } from '../../../shared/hooks/use-me.hook';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import { EditCompanyModal } from '../components/edit-company-modal/EditCompanyModal';
 import { TerritoriesList } from '../../states/components/territories-list/TerritoriesList';
 import './CompanyDetailPage.scss';
@@ -56,9 +56,8 @@ export const CompanyDetailPage: React.FC = () => {
     try {
       await economyService.updateCompany(id, data);
       fetchCompanyAndServices();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || t('companies.detail.editError'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('companies.detail.editError')));
     }
   };
 
@@ -68,9 +67,8 @@ export const CompanyDetailPage: React.FC = () => {
     try {
       await economyService.archiveCompany(id);
       navigate('/economy/companies');
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || t('companies.detail.archiveError'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('companies.detail.archiveError')));
     }
   };
 

@@ -1,7 +1,7 @@
-import { AxiosError } from 'axios';
 import React, { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import { ICompany, ICompanyOrder, CompanyOrderStatus } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import Button from '../../../shared/ui/button/button.component';
@@ -43,9 +43,8 @@ export const CompanyOrdersTab: React.FC<CompanyOrdersTabProps> = ({ company }) =
     try {
       await economyService.updateOrderStatus(orderId, newStatus, comment);
       fetchOrders();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.ordersTab.errorUpdatingStatus'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('companies.ordersTab.errorUpdatingStatus')));
     }
   };
 
@@ -55,10 +54,9 @@ export const CompanyOrdersTab: React.FC<CompanyOrdersTabProps> = ({ company }) =
       try {
         await economyService.escalateOrder(orderId, reason);
         fetchOrders();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error(err);
-        toast.error((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.ordersTab.errorEscalating'));
+        toast.error(getErrorMessage(err, t('companies.ordersTab.errorEscalating')));
       }
     }
   };
@@ -93,8 +91,7 @@ export const CompanyOrdersTab: React.FC<CompanyOrdersTabProps> = ({ company }) =
                 <div className="order-items">
                   <strong>{t('companies.ordersTab.selectedSubItems')}</strong>
                   <ul>
-                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                    {order.items.map((item: any) => (
+                    {order.items.map((item) => (
                       <li key={item.id}>{item.name} (+{item.price})</li>
                     ))}
                   </ul>
@@ -135,8 +132,7 @@ export const CompanyOrdersTab: React.FC<CompanyOrdersTabProps> = ({ company }) =
                 <details>
                   <summary>{t('companies.ordersTab.statusHistory')}</summary>
                   <ul>
-                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                    {order.statusHistory.map((h: any) => (
+                    {order.statusHistory.map((h) => (
                       <li key={h.id}>
                         <span className="date">{new Date(h.createdAt).toLocaleString()}</span>
                         <span className="user">{h.changedByUsername}</span>

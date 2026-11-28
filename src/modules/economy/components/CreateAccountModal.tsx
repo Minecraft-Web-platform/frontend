@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import { AccountType, ICurrency } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import { IState } from '../../states';
@@ -39,9 +40,8 @@ export const CreateAccountModal: React.FC<CreateAccountModalProps> = ({
         currencyCode: newAccCurrency,
       });
       onSuccess();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.message || t('createAccountModal.error'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('createAccountModal.error')));
     } finally {
       setLoading(false);
     }

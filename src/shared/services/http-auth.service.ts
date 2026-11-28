@@ -18,7 +18,7 @@ export class EnhancedWithAuthHttpService {
   public async post<T, TD>(
     url: string,
     data: TD,
-    config: IHttpConfig = {}
+    config: IHttpConfig<TD> = {}
   ): Promise<T> {
     return this.httpService.post<T, TD>(
       url,
@@ -30,7 +30,7 @@ export class EnhancedWithAuthHttpService {
   public async put<T, TD>(
     url: string,
     data: TD,
-    config: IHttpConfig = {}
+    config: IHttpConfig<TD> = {}
   ): Promise<T> {
     return this.httpService.put<T, TD>(
       url,
@@ -42,7 +42,7 @@ export class EnhancedWithAuthHttpService {
   public async patch<T, TD>(
     url: string,
     data: TD,
-    config: IHttpConfig = {}
+    config: IHttpConfig<TD> = {}
   ): Promise<T> {
     return this.httpService.patch<T, TD>(
       url,
@@ -55,7 +55,9 @@ export class EnhancedWithAuthHttpService {
     return this.httpService.delete<T>(url, await this.attachAuthHeader(config));
   }
 
-  private async attachAuthHeader(config: IHttpConfig): Promise<IHttpConfig> {
+  private async attachAuthHeader<TD = unknown>(
+    config: IHttpConfig<TD>
+  ): Promise<IHttpConfig<TD>> {
     const { accessToken } = useAuthStore.getState();
 
     if (!accessToken) {

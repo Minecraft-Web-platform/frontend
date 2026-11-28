@@ -1,11 +1,11 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ICurrency } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
+import { useCurrencies, useStates } from '../hooks/useEconomyData';
 import { CurrencyCard } from '../components/CurrencyCard';
 import { useMe } from '../../../shared/hooks/use-me.hook';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
-import { statesService, IState } from '../../states';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import '../economy-shared.scss';
 
@@ -14,38 +14,23 @@ export const CurrenciesPage: React.FC<{ embedded?: boolean }> = ({
 }) => {
   const { t } = useTranslation('economy');
   const toast = useToast();
-  const [currencies, setCurrencies] = useState<ICurrency[]>([]);
-  const [states, setStates] = useState<IState[]>([]);
+  const {
+    data: currencies = [],
+    isLoading: loadingCurrencies,
+    error: currenciesError,
+    mutate: loadCurrencies,
+  } = useCurrencies();
+  const { data: states = [] } = useStates();
   const { data: me } = useMe();
   const currentUsername = me?.username ?? null;
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const loading = loadingCurrencies && currencies.length === 0;
+  const error = currenciesError
+    ? getErrorMessage(currenciesError, t('currencies.errorLoading'))
+    : null;
 
   // Emission modal state
   const [issueCurrencyId, setIssueCurrencyId] = useState<string | null>(null);
   const [issueAmount, setIssueAmount] = useState('');
-
-  const loadCurrencies = async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const [currRes, statesRes] = await Promise.all([
-        economyService.getAllCurrencies(),
-        statesService.getStates().catch(() => [] as IState[]),
-      ]);
-      setCurrencies(currRes);
-      setStates(statesRes);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (e: any) {
-      setError(e?.message || t('currencies.errorLoading'));
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadCurrencies();
-  }, []);
 
   const handleIssueSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,10 +44,9 @@ export const CurrenciesPage: React.FC<{ embedded?: boolean }> = ({
       });
       setIssueCurrencyId(null);
       setIssueAmount('');
-      loadCurrencies();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.message || t('currencies.emissionModal.error'));
+      await loadCurrencies();
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('currencies.emissionModal.error')));
     }
   };
 

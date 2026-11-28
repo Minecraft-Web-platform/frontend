@@ -1,14 +1,9 @@
-import {  } from 'axios';
-import { FC, useEffect, useState } from 'react';
+import { FC, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import './settlement-detail.page.scss';
-import {
-  ICitizenshipRequest,
-  ISettlement,
-  IElection,
-  ICreateSettlementRequest,
-} from '../../types/states.types';
+import { ICreateSettlementRequest } from '../../types/states.types';
 import { statesService } from '../../services/states.service';
+import { useSettlementDetail } from '../../hooks/useStatesData';
 import CitizenshipRequestsModal from '../../components/citizenship-requests-modal/citizenship-requests-modal.component';
 import ElectionsWidget from '../../components/elections-widget/elections-widget.component';
 import { EditSettlementModal } from '../../components/edit-settlement-modal/EditSettlementModal';
@@ -20,6 +15,7 @@ import { TerritoriesList } from '../../components/territories-list/TerritoriesLi
 import useAuthStore from '../../../../store/auth.store';
 import { useMe } from '../../../../shared/hooks/use-me.hook';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
 import { useTranslation } from 'react-i18next';
 
@@ -28,10 +24,11 @@ const SettlementDetailPage: FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [settlement, setSettlement] = useState<ISettlement | null>(null);
-  const [requests, setRequests] = useState<ICitizenshipRequest[]>([]);
-  const [elections, setElections] = useState<IElection[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data, isLoading: loading, mutate: loadData } = useSettlementDetail(id);
+  const settlement = data?.settlement ?? null;
+  const requests = data?.requests ?? [];
+  const elections = data?.elections ?? [];
+
   const [showRequestsModal, setShowRequestsModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [applying, setApplying] = useState(false);
@@ -62,31 +59,6 @@ const SettlementDetailPage: FC = () => {
       ),
     );
 
-  const loadData = async () => {
-    if (!id) return;
-    setLoading(true);
-    try {
-      const [settlementData, requestsData, electionsData] = await Promise.all([
-        statesService.getSettlementById(id),
-        statesService.getRequests(id),
-        statesService.getElections('settlement', id),
-      ]);
-      setSettlement(settlementData);
-      setRequests(requestsData);
-      setElections(electionsData);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
-
   const handleApplyForCitizenship = async () => {
     if (!id) return;
     setApplying(true);
@@ -94,11 +66,9 @@ const SettlementDetailPage: FC = () => {
       await statesService.createRequest(id, { settlementId: id });
       toast.success(t('settlementDetail.alerts.applySuccess'));
       await loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      const msg = err?.response?.data?.message || t('settlementDetail.alerts.applyError');
-      toast.error(msg);
+      toast.error(getErrorMessage(err, t('settlementDetail.alerts.applyError')));
     } finally {
       setApplying(false);
     }
@@ -112,11 +82,9 @@ const SettlementDetailPage: FC = () => {
       await statesService.leaveSettlement(id);
       toast.success(t('settlementDetail.alerts.leaveSuccess'));
       await loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      const msg = err?.response?.data?.message || t('settlementDetail.alerts.leaveError');
-      toast.error(msg);
+      toast.error(getErrorMessage(err, t('settlementDetail.alerts.leaveError')));
     } finally {
       setApplying(false);
     }
@@ -124,14 +92,8 @@ const SettlementDetailPage: FC = () => {
 
   const handleEditSettlement = async (data: Partial<ICreateSettlementRequest> & { images?: string[] }) => {
     if (!id) return;
-    try {
-      await statesService.updateSettlement(id, data);
-      await loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      console.error(err);
-      throw err; // throw so the modal can handle it
-    }
+    await statesService.updateSettlement(id, data);
+    await loadData();
   };
 
   const handleDeleteSettlement = async () => {
@@ -140,10 +102,9 @@ const SettlementDetailPage: FC = () => {
     try {
       await statesService.deleteSettlement(id);
       navigate('/states');
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err?.response?.data?.message || t('settlementDetail.alerts.deleteError'));
+      toast.error(getErrorMessage(err, t('settlementDetail.alerts.deleteError')));
     }
   };
 
@@ -153,10 +114,9 @@ const SettlementDetailPage: FC = () => {
     try {
       await statesService.resignMayor(id);
       await loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err?.response?.data?.message || t('settlementDetail.alerts.resignError'));
+      toast.error(getErrorMessage(err, t('settlementDetail.alerts.resignError')));
     }
   };
 
@@ -167,10 +127,9 @@ const SettlementDetailPage: FC = () => {
       await statesService.setCapital(id);
       toast.success(t('settlementDetail.alerts.capitalSuccess'));
       await loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err?.response?.data?.message || t('settlementDetail.alerts.capitalError'));
+      toast.error(getErrorMessage(err, t('settlementDetail.alerts.capitalError')));
     }
   };
 
@@ -183,18 +142,12 @@ const SettlementDetailPage: FC = () => {
 
   const handleVote = async (electionId: string, candidateId: string) => {
     await statesService.voteInElection(electionId, { candidateId });
-    if (id) {
-      const updated = await statesService.getElections('settlement', id);
-      setElections(updated);
-    }
+    await loadData();
   };
 
   const handleNominate = async (electionId: string, programText: string) => {
     await statesService.nominateCandidate(electionId, { programText });
-    if (id) {
-      const updated = await statesService.getElections('settlement', id);
-      setElections(updated);
-    }
+    await loadData();
   };
 
   if (loading) {

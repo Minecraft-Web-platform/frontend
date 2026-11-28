@@ -1,20 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { statesService } from '../../services/states.service';
-
+import { useTerritories } from '../../hooks/useStatesData';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
 import './TerritoriesList.scss';
-
-interface ITerritoryItem {
-  id: string;
-  ownerType: string;
-  ownerId: string | number;
-  minX: number;
-  maxX: number;
-  minZ: number;
-  maxZ: number;
-  isHiddenOnMap: boolean;
-}
 
 interface TerritoriesListProps {
   ownerType: 'player' | 'company' | 'settlement' | 'state';
@@ -22,36 +11,19 @@ interface TerritoriesListProps {
 }
 
 export const TerritoriesList: React.FC<TerritoriesListProps> = ({ ownerType, ownerId }) => {
-  const [territories, setTerritories] = useState<ITerritoryItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { data: allTerritories = [], isLoading: loading, mutate: fetchTerritories } = useTerritories();
   const { t } = useTranslation('states');
   const toast = useToast();
 
-  const fetchTerritories = async () => {
-    setLoading(true);
-    try {
-      const allTerritories = await statesService.getTerritories();
-      const filtered = allTerritories.filter(
-        (t) => t.ownerType === ownerType && String(t.ownerId) === String(ownerId)
-      );
-      setTerritories(filtered);
-    } catch (e) {
-      console.error('Failed to fetch territories', e);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchTerritories();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ownerType, ownerId]);
+  const territories = allTerritories.filter(
+    (item) => item.ownerType === ownerType && String(item.ownerId) === String(ownerId),
+  );
 
   const handleDelete = async (id: string) => {
     if (!window.confirm(t('territories.confirmDelete'))) return;
     try {
       await statesService.deleteTerritoryWeb(id);
-      fetchTerritories();
+      await fetchTerritories();
     } catch (e) {
       toast.error(t('territories.errors.delete'));
       console.error(e);
@@ -61,7 +33,7 @@ export const TerritoriesList: React.FC<TerritoriesListProps> = ({ ownerType, own
   const handleToggleVisibility = async (id: string, currentHidden: boolean) => {
     try {
       await statesService.toggleTerritoryVisibility(id, !currentHidden);
-      fetchTerritories();
+      await fetchTerritories();
     } catch (e) {
       toast.error(t('territories.errors.visibility'));
       console.error(e);

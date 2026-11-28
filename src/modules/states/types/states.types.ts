@@ -183,3 +183,32 @@ export interface INominateCandidateRequest {
 export interface IVoteRequest {
   candidateId: string;
 }
+
+export interface IStateTreasuryItem {
+  id: string;
+  minecraftItemId: string;
+  quantity: number;
+  stateId?: string;
+}
+
+export interface INationalBankResponse {
+  id?: string;
+  accountNumber?: string;
+  currencyCode?: string;
+  balance?: number;
+  title?: string;
+  message?: string;
+}
+
+export interface ITerritory {
+  id: string;
+  ownerType: string;
+  ownerId: string;
+  minX: number;
+  maxX: number;
+  minZ: number;
+  maxZ: number;
+  isHiddenOnMap: boolean;
+  property?: { id: string } | null;
+  settlement?: { name: string; state?: { id: string } | null } | null;
+}

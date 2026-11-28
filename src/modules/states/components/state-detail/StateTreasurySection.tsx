@@ -1,12 +1,9 @@
 import { FC } from 'react';
 import { useTranslation } from 'react-i18next';
 import { getMinecraftItemInfo } from '../../../economy/constants/minecraft-items';
+import { IStateTreasuryItem } from '../../types/states.types';
 
-export interface IStateTreasuryItem {
-  id: string;
-  minecraftItemId: string;
-  quantity: number;
-}
+export type { IStateTreasuryItem };
 
 interface StateTreasurySectionProps {
   treasury: IStateTreasuryItem[];

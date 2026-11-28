@@ -34,8 +34,7 @@ const ResetPasswordPage: FC = () => {
     try {
       await authService.initPasswordReset({ username: username.trim() });
       setStep("code-form");
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (e instanceof AxiosError) {
         const status = (e as AxiosError<{message?: string}>).response?.status;
         if (status === 404) {
@@ -67,8 +66,7 @@ const ResetPasswordPage: FC = () => {
         newPassword: newPassword,
       });
       setStep("success");
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (e instanceof AxiosError) {
         const status = (e as AxiosError<{message?: string}>).response?.status;
         const msg = (e as AxiosError<{message?: string}>).response?.data?.message;

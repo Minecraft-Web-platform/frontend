@@ -9,7 +9,7 @@ import { economyService } from '../services/economy.service';
 import useAuthStore from '../../../store/auth.store';
 import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
-import { AxiosError } from 'axios';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import './PropertyDetailPage.scss';
 import { useShallow } from 'zustand/react/shallow';
 
@@ -78,9 +78,8 @@ export const PropertyDetailPage: React.FC = () => {
       });
       toast.success(t('properties.buySuccess'));
       mutate();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || t('properties.createModal.error'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('properties.createModal.error')));
     } finally {
       setActionLoading(false);
     }
@@ -93,9 +92,8 @@ export const PropertyDetailPage: React.FC = () => {
       await economyService.cancelListing(property.id);
       toast.success(t('properties.delistSuccess'));
       mutate();
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || t('properties.delistError'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('properties.delistError')));
     } finally {
       setActionLoading(false);
     }

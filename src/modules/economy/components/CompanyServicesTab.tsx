@@ -27,8 +27,6 @@ export const CompanyServicesTab: React.FC<CompanyServicesTabProps> = ({ company,
     try {
       const payload = JSON.parse(atob(accessToken.split('.')[1]));
       username = payload.username || payload.username_lower || '';
- 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch {
       // ignore
     }

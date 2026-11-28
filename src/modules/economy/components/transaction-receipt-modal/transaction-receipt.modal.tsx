@@ -1,4 +1,3 @@
-import {  } from 'axios';
 import { FC, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import './transaction-receipt.modal.scss';
@@ -49,8 +48,7 @@ export const TransactionReceiptModal: FC<Props> = ({ transaction, currencies, on
       
       pdf.addImage(imgData, 'PNG', 0, 0, pdfWidth, pdfHeight);
       pdf.save(`receipt-${transaction.id.substring(0, 8)}.pdf`);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Failed to generate PDF', err);
     } finally {
       setIsGenerating(false);

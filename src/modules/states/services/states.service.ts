@@ -12,12 +12,15 @@ import {
   IDiplomacy,
   IElection,
   IElectionCandidate,
+  INationalBankResponse,
   INominateCandidateRequest,
   IReviewCitizenshipRequest,
   ISetDiplomacyRequest,
   IState,
   IStateDecree,
+  IStateTreasuryItem,
   IStreet,
+  ITerritory,
   IVoteRequest,
 } from '../types/states.types';
 
@@ -175,23 +178,23 @@ export class StatesService {
   }
 
   // --- National Bank ---
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  public async createNationalBank(stateId: string, data: { name?: string }): Promise<any> {
+  public async createNationalBank(
+    stateId: string,
+    data: { name?: string },
+  ): Promise<INationalBankResponse> {
     return this.httpService.post(`states/${stateId}/bank`, data);
   }
 
   // --- Treasury ---
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  public async getStateTreasury(stateId: string): Promise<any[]> {
+  public async getStateTreasury(stateId: string): Promise<IStateTreasuryItem[]> {
     return this.httpService.get(`states/${stateId}/treasury`);
   }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  public async digitizeTreasury(stateId: string): Promise<{ message: string; items: any[] }> {
+  public async digitizeTreasury(
+    stateId: string,
+  ): Promise<{ message: string; items: IStateTreasuryItem[] }> {
     return this.httpService.post(`states/${stateId}/treasury/digitize`, {});
   }
-
-
 
   // --- Streets ---
   async getStreets(settlementId: string): Promise<IStreet[]> {
@@ -211,8 +214,7 @@ export class StatesService {
   }
 
   // --- Territories ---
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async getTerritories(): Promise<any[]> {
+  async getTerritories(): Promise<ITerritory[]> {
     return this.httpService.get(`territories`);
   }
 
@@ -220,8 +222,7 @@ export class StatesService {
     return this.httpService.delete(`territories/${territoryId}`);
   }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  async toggleTerritoryVisibility(territoryId: string, isHiddenOnMap: boolean): Promise<any> {
+  async toggleTerritoryVisibility(territoryId: string, isHiddenOnMap: boolean): Promise<ITerritory> {
     return this.httpService.patch(`territories/${territoryId}/visibility`, { isHiddenOnMap });
   }
 }

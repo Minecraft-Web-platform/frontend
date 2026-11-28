@@ -18,9 +18,8 @@ const dynamicLoadBackend: BackendModule = {
     const loader = locales[path];
     
     if (loader) {
-      loader()
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
-        .then((module: any) => callback(null, module.default || module))
+      (loader() as Promise<{ default?: Record<string, unknown> }>)
+        .then((module) => callback(null, module.default || module))
         .catch(err => callback(err, null));
     } else {
       callback(new Error(`Locale not found: ${path}`), null);

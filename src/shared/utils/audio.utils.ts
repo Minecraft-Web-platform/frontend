@@ -40,10 +40,11 @@ const RARITY_MELODIES: Record<string, ToneDefinition[]> = {
 
 export const playAchievementSound = (rarity: string = 'common') => {
   try {
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const AudioContext = window.AudioContext || (window as any).webkitAudioContext;
-    if (!AudioContext) return;
-    const ctx = new AudioContext();
+    const webkitCtx = (window as Window & { webkitAudioContext?: typeof AudioContext })
+      .webkitAudioContext;
+    const AudioCtx = window.AudioContext || webkitCtx;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
 
     const melody = RARITY_MELODIES[rarity] || RARITY_MELODIES.common;
     const now = ctx.currentTime;

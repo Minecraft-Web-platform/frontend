@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import { IAccount, ICard } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import { BankCard3D } from '../components/BankCard3D/BankCard3D';
@@ -31,9 +32,8 @@ export const CardsPage: React.FC = () => {
       ]);
       setCards(cardsRes);
       setAccounts(accountsRes.accounts);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (e: any) {
-      setError(e?.message || t('cards.errors.load'));
+    } catch (e: unknown) {
+      setError(getErrorMessage(e, t('cards.errors.load')));
     } finally {
       setLoading(false);
     }
@@ -48,9 +48,8 @@ export const CardsPage: React.FC = () => {
     try {
       await economyService.toggleBlockCard(cardId);
       await loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.message || t('cards.errors.status'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('cards.errors.status')));
     }
   };
 
@@ -62,9 +61,8 @@ export const CardsPage: React.FC = () => {
       await economyService.deleteCard(cardId);
       setSearchParams({ tab: 'cards' });
       await loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.message || t('cards.errors.delete'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('cards.errors.delete')));
     }
   };
 

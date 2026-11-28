@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import { economyService } from '../services/economy.service';
 import { IState } from '../../states';
 
@@ -38,9 +39,8 @@ export const IpoModal: React.FC<IpoModalProps> = ({
         exchangeStateId: ipoExchangeStateId,
       });
       onSuccess();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || t('exchangeModals.ipo.error'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('exchangeModals.ipo.error')));
     } finally {
       setLoading(false);
     }

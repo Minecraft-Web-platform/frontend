@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import { economyService } from '../services/economy.service';
 
 interface DividendModalProps {
@@ -32,9 +33,8 @@ export const DividendModal: React.FC<DividendModalProps> = ({
         count: res.shareholdersCount,
       }));
       onSuccess();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.message || t('exchangeModals.dividends.error'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('exchangeModals.dividends.error')));
     } finally {
       setLoading(false);
     }

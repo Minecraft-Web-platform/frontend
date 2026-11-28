@@ -36,8 +36,7 @@ const LoginPage: FC = () => {
       const { accessToken, refreshToken } = await authService.login(body);
 
       authStore.login(accessToken, refreshToken);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (e: any) {
+    } catch (e: unknown) {
       if (e instanceof AxiosError) {
         const code = e.status || (e as AxiosError<{message?: string}>).response?.status;
         setErrorMessage(code === 401 ? t("login-page.errors.wrong-credentials") : t("login-page.errors.failed-to-login"));

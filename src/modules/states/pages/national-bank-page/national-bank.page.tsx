@@ -1,14 +1,13 @@
-import { AxiosError } from 'axios';
 import { FC, useEffect, useState } from 'react';
 import { useParams, useNavigate } from 'react-router';
 import { ArrowLeft, ArrowLeftRight, Landmark } from 'lucide-react';
-import { IState } from '../../types/states.types';
 import { statesService } from '../../services/states.service';
 import { economyService } from '../../../economy/services/economy.service';
-import { IAccount, IIpoRequest } from '../../../economy/types/economy.types';
+import { useNationalBank } from '../../hooks/useStatesData';
 import useAuthStore from '../../../../store/auth.store';
 import { useMe } from '../../../../shared/hooks/use-me.hook';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
 import { AccountCard } from '../../../economy/components/AccountCard';
 import { CreateBankModal } from '../../components/state-modals/CreateBankModal';
@@ -22,10 +21,6 @@ const NationalBankPage: FC = () => {
   const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [state, setState] = useState<IState | null>(null);
-  const [treasuryAccount, setTreasuryAccount] = useState<IAccount | null>(null);
-  const [ipoRequests, setIpoRequests] = useState<IIpoRequest[]>([]);
-  const [loading, setLoading] = useState(true);
   const [showCreateBankModal, setShowCreateBankModal] = useState(false);
   const [showCreateCurrencyModal, setShowCreateCurrencyModal] = useState(false);
 
@@ -35,85 +30,43 @@ const NationalBankPage: FC = () => {
   const { t } = useTranslation('states');
   const toast = useToast();
 
+  const { data: bankData, isLoading: loading, mutate: loadData } = useNationalBank(
+    id,
+    currentUsername,
+    isAdmin,
+  );
+  const state = bankData?.state ?? null;
+  const treasuryAccount = bankData?.treasuryAccount ?? null;
+  const ipoRequests = bankData?.ipoRequests ?? [];
+
   const isPresident = Boolean(
     state?.leaderUsername &&
     currentUsername &&
     state.leaderUsername.toLowerCase() === currentUsername.toLowerCase()
   );
 
-  const loadData = async () => {
-    if (!id || !currentUsername) return;
-    try {
-      setLoading(true);
-      const stateData = await statesService.getStateById(id);
-      setState(stateData);
-
-      const userIsPresident =
-        stateData.leaderUsername?.toLowerCase() === currentUsername.toLowerCase();
-      const userIsTreasurer =
-        stateData.treasurerUsername?.toLowerCase() === currentUsername.toLowerCase();
-
-      if (!userIsPresident && !userIsTreasurer && !isAdmin) {
-        toast.error(t('nationalBank.accessDenied'));
-        navigate(`/states/${id}`);
-        return;
-      }
-
-      const allCurrencies = await economyService.getAllCurrencies();
-      const stateCurr = allCurrencies.find((c) => c.stateId === stateData.id);
-
-      if (stateCurr && stateData.treasuryAccountNumber) {
-        const { accounts } = await economyService.getMyAccounts();
-        const treasury = accounts.find(
-          (acc) => acc.accountNumber === stateData.treasuryAccountNumber
-        );
-        setTreasuryAccount(treasury || null);
-      } else {
-        setTreasuryAccount(null);
-      }
-
-      try {
-        const reqs = await economyService.getIpoRequests(stateData.id);
-        setIpoRequests(reqs);
-      } catch (err) {
-        console.error('Failed to load IPO requests', err);
-      }
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
-    if (currentUsername) {
-      loadData();
+    if (bankData?.accessDenied && id) {
+      toast.error(t('nationalBank.accessDenied'));
+      navigate(`/states/${id}`);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id, currentUsername]);
+  }, [bankData?.accessDenied, id, navigate, t, toast]);
 
   const handleApproveIpo = async (reqId: string) => {
     try {
       await economyService.reviewIpoRequest(reqId, 'approved');
-      setIpoRequests((prev) => prev.filter((r) => r.id !== reqId));
-      loadData();
-    } catch (err) {
-      toast.error(
-        (err as AxiosError<{ message?: string }>).response?.data?.message ||
-          (err as Error).message
-      );
+      await loadData();
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     }
   };
 
   const handleRejectIpo = async (reqId: string) => {
     try {
       await economyService.reviewIpoRequest(reqId, 'rejected');
-      setIpoRequests((prev) => prev.filter((r) => r.id !== reqId));
-    } catch (err) {
-      toast.error(
-        (err as AxiosError<{ message?: string }>).response?.data?.message ||
-          (err as Error).message
-      );
+      await loadData();
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     }
   };
 
@@ -123,13 +76,10 @@ const NationalBankPage: FC = () => {
   ) => {
     if (!state || Number.isNaN(value)) return;
     try {
-      const updated = await statesService.updateState(state.id, { [field]: value });
-      setState(updated);
-    } catch (err) {
-      toast.error(
-        (err as AxiosError<{ message?: string }>).response?.data?.message ||
-          (err as Error).message
-      );
+      await statesService.updateState(state.id, { [field]: value });
+      await loadData();
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err));
     }
   };
 

@@ -1,13 +1,13 @@
-import {  } from 'axios';
 import React, { useState } from 'react';
 import './EditStateModal.scss';
 import { ImageUploader } from '../../../../shared/ui/image-uploader/ImageUploader';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
+import { IState } from '../../types/states.types';
 import { MapColorPicker } from '../map-color-picker/MapColorPicker';
 import { useTranslation } from 'react-i18next';
 
 interface EditStateModalProps {
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  state: any;
+  state: IState;
   onClose: () => void;
   onSave: (data: { name?: string; description?: string; flagUrl?: string; coatOfArmsUrl?: string; color?: string }) => Promise<void>;
 }
@@ -29,9 +29,8 @@ export const EditStateModal: React.FC<EditStateModalProps> = ({ state, onClose, 
     try {
       await onSave({ name, description, flagUrl, coatOfArmsUrl, color });
       onClose();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError(err?.response?.data?.message || t('editState.errors.save'));
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, t('editState.errors.save')));
     } finally {
       setLoading(false);
     }
@@ -65,8 +64,7 @@ export const EditStateModal: React.FC<EditStateModalProps> = ({ state, onClose, 
               folder="states/flags"
               label={t('editState.flagLabel')}
               value={flagUrl}
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-              onChange={(url: any) => setFlagUrl(url as string)}
+              onChange={(url) => setFlagUrl(url)}
             />
           </div>
           <div className="edit-state-modal__field">
@@ -74,8 +72,7 @@ export const EditStateModal: React.FC<EditStateModalProps> = ({ state, onClose, 
               folder="states/flags"
               label={t('editState.emblemLabel')}
               value={coatOfArmsUrl}
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-              onChange={(url: any) => setCoatOfArmsUrl(url as string)}
+              onChange={(url) => setCoatOfArmsUrl(url)}
             />
           </div>
           <div className="edit-state-modal__field">

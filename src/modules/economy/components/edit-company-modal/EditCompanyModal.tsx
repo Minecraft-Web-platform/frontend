@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import './EditCompanyModal.scss';
 import { ICompany } from '../../types/economy.types';
 import { ImageUploader } from '../../../../shared/ui/image-uploader/ImageUploader';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 
 interface EditCompanyModalProps {
   company: ICompany;
@@ -25,9 +26,8 @@ export const EditCompanyModal: React.FC<EditCompanyModalProps> = ({ company, onC
     try {
       await onSave({ name, description, logoUrl });
       onClose();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError(err?.response?.data?.message || t('companies.editModal.error'));
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, t('companies.editModal.error')));
     } finally {
       setLoading(false);
     }
@@ -61,8 +61,7 @@ export const EditCompanyModal: React.FC<EditCompanyModalProps> = ({ company, onC
               folder="economy/companies"
               label={t('companies.editModal.logo')}
               value={logoUrl}
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-              onChange={(url: any) => setLogoUrl(url as string)}
+              onChange={(url) => setLogoUrl(url)}
             />
           </div>
           <div className="edit-company-modal__actions">

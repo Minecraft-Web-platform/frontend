@@ -1,21 +1,21 @@
-import { FC, useEffect, useState } from 'react';
+import { FC, useState } from 'react';
 import './states-list.page.scss';
-import { IState } from '../../types/states.types';
 import { statesService } from '../../services/states.service';
+import { useStatesList } from '../../hooks/useStatesData';
 import StateCard from '../../components/state-card/state-card.component';
 import { ImageUploader } from '../../../../shared/ui/image-uploader/ImageUploader';
 import { MapColorPicker } from '../../components/map-color-picker/MapColorPicker';
 import useAuthStore from '../../../../store/auth.store';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { useTranslation } from 'react-i18next';
 import { useShallow } from 'zustand/react/shallow';
 
 
 const StatesListPage: FC = () => {
-  const [states, setStates] = useState<IState[]>([]);
+  const { data: states = [], isLoading: loading, mutate: loadStates } = useStatesList();
   const [search, setSearch] = useState('');
-  const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(false);
 
   // Modal form state
@@ -32,23 +32,6 @@ const StatesListPage: FC = () => {
   const { isAuthenticated } = useAuthStore(useShallow(state => ({ isAuthenticated: state.isAuthenticated })));
   const { t } = useTranslation('states');
   const toast = useToast();
-
-  const loadStates = async () => {
-    setLoading(true);
-    try {
-      const data = await statesService.getStates();
-      setStates(data);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadStates();
-  }, []);
 
   const handleCreateState = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -76,10 +59,9 @@ const StatesListPage: FC = () => {
       setColor('');
       setShowCreateModal(false);
       await loadStates();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(t('states-list.createModal.error'));
+      toast.error(getErrorMessage(err, t('states-list.createModal.error')));
     } finally {
       setCreating(false);
     }
@@ -220,8 +202,7 @@ const StatesListPage: FC = () => {
                             folder="states/flags"
                             label={t('states-list.createModal.inputs.flag')}
                             value={flagUrl}
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-                            onChange={(url: any) => setFlagUrl(url as string)}
+                            onChange={(url) => setFlagUrl(url)}
                           />
                         </div>
                         <div style={{ flex: 1 }}>
@@ -229,8 +210,7 @@ const StatesListPage: FC = () => {
                             folder="states/coats"
                             label={t('states-list.createModal.inputs.coat')}
                             value={coatOfArmsUrl}
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-                            onChange={(url: any) => setCoatOfArmsUrl(url as string)}
+                            onChange={(url) => setCoatOfArmsUrl(url)}
                           />
                         </div>
                       </div>

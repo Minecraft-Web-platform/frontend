@@ -3,6 +3,7 @@ import './elections-widget.component.scss';
 import { IElection } from '../../types/states.types';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 
 interface ElectionsWidgetProps {
   election: IElection;
@@ -31,10 +32,9 @@ const ElectionsWidget: FC<ElectionsWidgetProps> = ({
       await onNominate(programText);
       setProgramText('');
       setShowNominateForm(false);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(t('elections.errors.nominate'));
+      toast.error(getErrorMessage(err, t('elections.errors.nominate')));
     } finally {
       setLoading(false);
     }
@@ -43,10 +43,9 @@ const ElectionsWidget: FC<ElectionsWidgetProps> = ({
   const handleVote = async (candidateId: string) => {
     try {
       await onVote(candidateId);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(t('elections.errors.vote'));
+      toast.error(getErrorMessage(err, t('elections.errors.vote')));
     }
   };
 

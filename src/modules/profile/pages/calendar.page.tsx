@@ -49,8 +49,7 @@ export const CalendarPage: FC = () => {
         const api = httpFactoryService.createAuthHttpService();
         const res = await api.get('/events');
         setEvents(res as IEvent[]);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error(err);
       } finally {
         setLoading(false);

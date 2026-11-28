@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import { economyService } from '../services/economy.service';
+import { ICurrency } from '../types/economy.types';
 import { ImageUploader } from '../../../shared/ui/image-uploader/ImageUploader';
 import { IState, ISettlement } from '../../states';
 
 interface CreateCompanyModalProps {
   statesList: IState[];
   settlementsList: ISettlement[];
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  currenciesList: any[]; // Or ICurrency[] if passed correctly
+  currenciesList: ICurrency[];
   myStateId: string | null;
   onClose: () => void;
   onSuccess: () => void;
@@ -48,10 +49,8 @@ export const CreateCompanyModal: React.FC<CreateCompanyModalProps> = ({
         stateId: stateId || undefined,
       });
       onSuccess();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      const msg = err?.response?.data?.message || err?.message || t('companies.createModal.error');
-      toast.error(msg);
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('companies.createModal.error')));
     } finally {
       setLoading(false);
     }
@@ -95,8 +94,7 @@ export const CreateCompanyModal: React.FC<CreateCompanyModalProps> = ({
             folder="economy/companies"
             label={t('companies.createModal.logo')}
             value={logoUrl}
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-            onChange={(url: any) => setLogoUrl(url as string)}
+            onChange={(url) => setLogoUrl(url)}
           />
 
           <div

@@ -73,8 +73,7 @@ const CreateNewsModal: FC<Props> = ({ closeModal, categoryId }) => {
         })),
       });
       setShowSuccess(true);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       toast.error(t("news.createNews.errorAlert"));
       console.error(err);
     } finally {

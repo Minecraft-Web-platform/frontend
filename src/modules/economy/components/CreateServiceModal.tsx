@@ -1,12 +1,19 @@
-import { AxiosError } from 'axios';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { economyService } from '../services/economy.service';
 import Button from '../../../shared/ui/button/button.component';
 import { ImageUploader } from '../../../shared/ui/image-uploader/ImageUploader';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import './CreateServiceModal.scss';
 
 import { ICompanyService } from '../types/economy.types';
+
+interface SubItemDraft {
+  name: string;
+  description: string;
+  price: number | '';
+  photoUrls: string[];
+}
 
 interface CreateServiceModalProps {
   companyId: string;
@@ -23,7 +30,7 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({ companyI
   const [price, setPrice] = useState<number | ''>(editService?.price ?? '');
   const [photoUrls, setPhotoUrls] = useState<string[]>(editService?.photoUrls || []);
   
-  const [subItems, setSubItems] = useState<Array<{ name: string; description: string; price: number | ''; photoUrls: string[] }>>(
+  const [subItems, setSubItems] = useState<SubItemDraft[]>(
     editService?.subItems?.map(i => ({
       name: i.name,
       description: i.description ?? '',
@@ -38,12 +45,14 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({ companyI
     setSubItems([...subItems, { name: '', description: '', price: 0, photoUrls: [] }]);
   };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const handleSubItemChange = (index: number, field: string, value: any) => {
-    const updated = [...subItems];
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (updated[index] as any)[field] = value;
-    setSubItems(updated);
+  const handleSubItemChange = <K extends keyof SubItemDraft>(
+    index: number,
+    field: K,
+    value: SubItemDraft[K]
+  ) => {
+    setSubItems((prev) =>
+      prev.map((item, i) => (i === index ? { ...item, [field]: value } : item))
+    );
   };
 
   const handleRemoveSubItem = (index: number) => {
@@ -79,9 +88,8 @@ export const CreateServiceModal: React.FC<CreateServiceModalProps> = ({ companyI
         await economyService.createCompanyService(companyId, payload);
       }
       onSuccess();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError((err as AxiosError<{message?: string}>).response?.data?.message || (err as Error).message || t('companies.services.modal.error'));
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, t('companies.services.modal.error')));
     } finally {
       setLoading(false);
     }

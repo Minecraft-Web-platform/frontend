@@ -3,6 +3,7 @@ import './citizenship-requests-modal.component.scss';
 import { ICitizenshipRequest } from '../../types/states.types';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 
 interface CitizenshipRequestsModalProps {
   requests: ICitizenshipRequest[];
@@ -22,10 +23,9 @@ const CitizenshipRequestsModal: FC<CitizenshipRequestsModalProps> = ({
   const handleAction = async (requestId: string, status: 'approved' | 'rejected') => {
     try {
       await onReview(requestId, status);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(t('citizenshipRequests.errors.status'));
+      toast.error(getErrorMessage(err, t('citizenshipRequests.errors.status')));
     }
   };
 

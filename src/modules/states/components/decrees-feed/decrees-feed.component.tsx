@@ -1,6 +1,7 @@
 import { FC, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 import './decrees-feed.component.scss';
 import { IStateDecree } from '../../types/states.types';
 
@@ -32,10 +33,9 @@ const DecreesFeed: FC<DecreesFeedProps> = ({
       setTitle('');
       setContent('');
       setShowForm(false);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(t('decrees.errorPublish'));
+      toast.error(getErrorMessage(err, t('decrees.errorPublish')));
     } finally {
       setLoading(false);
     }

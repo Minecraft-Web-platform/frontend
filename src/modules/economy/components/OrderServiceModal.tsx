@@ -1,9 +1,9 @@
-import { AxiosError } from 'axios';
 import React, { useState, useMemo, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ICompanyService, IOrderIdentity } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import Button from '../../../shared/ui/button/button.component';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import './OrderServiceModal.scss';
 
 interface OrderServiceModalProps {
@@ -49,8 +49,7 @@ export const OrderServiceModal: React.FC<OrderServiceModalProps> = ({ companyId,
   const totalPrice = useMemo(() => {
     let total = service.price; // Base price or single service price
     if (service.isComposite && service.subItems) {
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      service.subItems.forEach((item: any) => {
+      service.subItems.forEach((item) => {
         if (selectedSubItemIds.has(item.id)) {
           total += item.price;
         }
@@ -82,9 +81,8 @@ export const OrderServiceModal: React.FC<OrderServiceModalProps> = ({ companyId,
         payerStateId: selectedIdentity?.type === 'state' ? selectedIdentity.id : undefined,
       });
       onSuccess();
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError((err as AxiosError<{ message?: string }>).response?.data?.message || (err as Error).message || t('companies.services.orderModal.error'));
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, t('companies.services.orderModal.error')));
     } finally {
       setLoading(false);
     }

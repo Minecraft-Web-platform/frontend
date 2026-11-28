@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { createChart, ColorType, IChartApi, ISeriesApi, AreaSeries } from 'lightweight-charts';
+import { createChart, ColorType, IChartApi, ISeriesApi, AreaSeries, type UTCTimestamp } from 'lightweight-charts';
+import { buildUniqueChartSeries } from '../utils/chart-data.util';
 
 interface MiniHistoryChartProps {
   fetchHistory: () => Promise<{ createdAt: string | Date; rate?: number; price?: number }[]>;
@@ -28,26 +29,11 @@ export const MiniHistoryChart: React.FC<MiniHistoryChartProps> = ({
         const history = await fetchHistory();
         if (!isMounted) return;
 
-        // Filter last 4 days roughly if needed, or just show all
-        const chartData = history.map(h => ({
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-          time: Math.floor(new Date(h.createdAt).getTime() / 1000) as any,
-          value: h.rate ?? h.price ?? 0,
-        }));
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const uniqueData: any[] = [];
-        const seenTimes = new Set();
-        for (const item of chartData) {
-          if (!seenTimes.has(item.time)) {
-            seenTimes.add(item.time);
-            uniqueData.push(item);
-          }
-        }
+        const uniqueData = buildUniqueChartSeries(history, (h) => h.rate ?? h.price ?? 0);
 
         if (uniqueData.length === 1) {
           uniqueData.unshift({
-            time: uniqueData[0].time - 60,
+            time: ((uniqueData[0].time as number) - 60) as UTCTimestamp,
             value: uniqueData[0].value,
           });
         }

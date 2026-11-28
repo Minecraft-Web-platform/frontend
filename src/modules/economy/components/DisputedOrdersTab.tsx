@@ -1,7 +1,7 @@
-import { AxiosError } from 'axios';
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import { ICompanyOrder } from '../types/economy.types';
 import { economyService } from '../services/economy.service';
 import Button from '../../../shared/ui/button/button.component';
@@ -17,24 +17,23 @@ export const DisputedOrdersTab: React.FC = () => {
 
   const [arbitrationComment, setArbitrationComment] = useState<Record<string, string>>({});
 
-  useEffect(() => {
-    fetchOrders();
-  }, []);
-
-  const fetchOrders = async () => {
+  const fetchOrders = useCallback(async () => {
     setLoading(true);
     try {
       const data = await economyService.getDisputedOrders();
       setOrders(data);
       setError('');
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.disputes.errorLoading'));
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, t('companies.disputes.errorLoading')));
       setOrders([]);
     } finally {
       setLoading(false);
     }
-  };
+  }, [t]);
+
+  useEffect(() => {
+    fetchOrders();
+  }, [fetchOrders]);
 
   const handleArbitrate = async (orderId: string, decision: 'REFUND' | 'REJECT') => {
     const comment = arbitrationComment[orderId] || '';
@@ -48,9 +47,8 @@ export const DisputedOrdersTab: React.FC = () => {
       toast.success(t('companies.disputes.verdictSuccess'));
       setArbitrationComment(prev => ({ ...prev, [orderId]: '' }));
       fetchOrders();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error((err as AxiosError<{message?: string}>).response?.data?.message || t('companies.disputes.errorVerdict'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('companies.disputes.errorVerdict')));
     }
   };
 
@@ -113,8 +111,7 @@ export const DisputedOrdersTab: React.FC = () => {
                 <details open>
                   <summary>{t('companies.disputes.historyTitle')}</summary>
                   <ul>
-                    {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                    {order.statusHistory.map((h: any) => (
+                    {order.statusHistory.map((h) => (
                       <li key={h.id}>
                         <span className="date">{new Date(h.createdAt).toLocaleString()}</span>
                         <span className="user">{h.changedByUsername}</span>

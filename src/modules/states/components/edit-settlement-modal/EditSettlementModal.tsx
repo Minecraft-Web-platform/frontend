@@ -4,16 +4,19 @@ import { ImageUploader } from '../../../../shared/ui/image-uploader/ImageUploade
 import { MapColorPicker } from '../map-color-picker/MapColorPicker';
 
 import { statesService } from '../../services/states.service';
-import { ISettlementType } from '../../types/states.types';
+import {
+  ICreateSettlementRequest,
+  ISettlement,
+  ISettlementType,
+} from '../../types/states.types';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 
 interface EditSettlementModalProps {
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  settlement: any;
+  settlement: ISettlement;
   onClose: () => void;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  onSave: (data: any) => Promise<void>;
+  onSave: (data: Partial<ICreateSettlementRequest> & { images?: string[] }) => Promise<void>;
 }
 
 export const EditSettlementModal: React.FC<EditSettlementModalProps> = ({ settlement, onClose, onSave }) => {
@@ -52,9 +55,8 @@ export const EditSettlementModal: React.FC<EditSettlementModalProps> = ({ settle
         ruralSubTypeId: status === 'rural' ? ruralSubTypeId : undefined
       });
       onClose();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError(err?.response?.data?.message || t('editSettlement.errors.save'));
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, t('editSettlement.errors.save')));
     } finally {
       setLoading(false);
     }
@@ -68,9 +70,8 @@ export const EditSettlementModal: React.FC<EditSettlementModalProps> = ({ settle
       toast.success(t('editSettlement.errors.proposeSuccess'));
       setShowProposeTypeModal(false);
       setNewTypeName('');
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || t('editSettlement.errors.proposeError'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('editSettlement.errors.proposeError')));
     }
   };
 
@@ -102,8 +103,7 @@ export const EditSettlementModal: React.FC<EditSettlementModalProps> = ({ settle
               folder="states/flags"
               label={t('editSettlement.flagLabel')}
               value={flagUrl}
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-              onChange={(url: any) => setFlagUrl(url as string)}
+              onChange={(url) => setFlagUrl(url)}
             />
           </div>
           <div className="edit-settlement-modal__field">
@@ -140,8 +140,7 @@ export const EditSettlementModal: React.FC<EditSettlementModalProps> = ({ settle
             <label>{t('editSettlement.statusLabel')}</label>
             <select
               value={status}
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-              onChange={(e) => setStatus(e.target.value as any)}
+              onChange={(e) => setStatus(e.target.value as 'capital' | 'settlement' | 'rural')}
               required
             >
               <option value="settlement">{t('editSettlement.statusOpts.settlement')}</option>
@@ -182,8 +181,7 @@ export const EditSettlementModal: React.FC<EditSettlementModalProps> = ({ settle
               multiple={true}
               maxFiles={5}
               value={images}
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-              onChange={(urls: any) => setImages(urls as string[])}
+              onChange={(urls) => setImages(urls)}
             />
           </div>
           <div className="edit-settlement-modal__actions">

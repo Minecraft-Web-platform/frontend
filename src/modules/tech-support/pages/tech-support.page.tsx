@@ -3,6 +3,7 @@ import { FC, FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useMe } from "../../../shared/hooks/use-me.hook";
 import { useToast } from "../../../shared/hooks/use-toast.hook";
+import { getErrorMessage } from "../../../shared/utils/error.util";
 import "./tech-support.page.scss";
 
 import Sidebar from "../../../shared/ui/sidebar/sidebar.component";
@@ -97,9 +98,8 @@ const TechSupportPage: FC = () => {
       await statesService.moderateSettlementType(id, isApproved);
       toast.success(isApproved ? t("alerts.approved") : t("alerts.rejected"));
       loadPendingTypes();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || t("alerts.errorModeration"));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t("alerts.errorModeration")));
     }
   };
 

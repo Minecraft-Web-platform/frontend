@@ -1,27 +1,16 @@
-export interface IHttpConfig {
+import type { AxiosInstance } from "axios";
+
+export interface IHttpConfig<TD = unknown> {
   url?: string;
   headers?: Record<string, string>;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  params?: any;
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-  data?: any;
+  params?: Record<string, unknown>;
+  data?: TD;
   responseType?: "json" | "blob";
 }
 
 export type IMap = Record<string, unknown>;
 
-export interface IHttpClient {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  get: <T = any>(url: string, config?: IHttpConfig) => Promise<T | any>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  post: <T = any, TD = any>(url: string, data: TD, config?: IHttpConfig) => Promise<T | any>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  put: <T = any, TD = any>(url: string, data: TD, config?: IHttpConfig) => Promise<T | any>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  delete: <T = any>(url: string, config?: IHttpConfig) => Promise<T | any>;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  patch: <T = any, TD = any>(url: string, data: TD, config?: IHttpConfig) => Promise<T | any>;
-}
+export type IHttpClient = Pick<AxiosInstance, "get" | "post" | "put" | "delete" | "patch">;
 
 export enum HttpStatusCode {
   CONTINUE = 100,

@@ -1,6 +1,7 @@
 import { FC, FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { statesService } from '../../services/states.service';
 import { ISettlementType } from '../../types/states.types';
 
@@ -43,9 +44,8 @@ export const CreateSettlementModal: FC<CreateSettlementModalProps> = ({
       });
       onClose();
       onCreated();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || t('state-detail.alerts.settlementError'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('state-detail.alerts.settlementError')));
     }
   };
 
@@ -57,9 +57,8 @@ export const CreateSettlementModal: FC<CreateSettlementModalProps> = ({
       toast.success(t('state-detail.alerts.proposeSuccess'));
       setShowProposeTypeModal(false);
       setNewTypeName('');
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || err?.message || t('state-detail.alerts.proposeError'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('state-detail.alerts.proposeError')));
     }
   };
 

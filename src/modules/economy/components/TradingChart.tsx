@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { createChart, ColorType, IChartApi, ISeriesApi, AreaSeries } from 'lightweight-charts';
 import useThemeStore from '../../../store/theme.store';
+import { buildUniqueChartSeries } from '../utils/chart-data.util';
 
 interface TradingChartProps {
   fetchHistory: () => Promise<{ createdAt: string | Date; price?: number; rate?: number }[]>;
@@ -37,24 +38,7 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         
         if (!isMounted) return;
 
-        const chartData = history.map(h => {
-          const time = Math.floor(new Date(h.createdAt).getTime() / 1000);
-          return {
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-            time: time as any,
-            value: h.price ?? h.rate ?? 0,
-          };
-        });
-
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const uniqueData: any[] = [];
-        const seenTimes = new Set();
-        for (const item of chartData) {
-          if (!seenTimes.has(item.time)) {
-            seenTimes.add(item.time);
-            uniqueData.push(item);
-          }
-        }
+        const uniqueData = buildUniqueChartSeries(history);
 
         if (chartContainerRef.current) {
           const isDark = resolvedTheme === 'dark';
@@ -95,8 +79,6 @@ export const TradingChart: React.FC<TradingChartProps> = ({
         }
         
         setLoading(false);
- 
-// eslint-disable-next-line @typescript-eslint/no-unused-vars
       } catch {
         if (isMounted) {
           setError(t('exchange.chartError'));

@@ -1,6 +1,7 @@
 import { FC, FormEvent, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { statesService } from '../../services/states.service';
 import { IState } from '../../types/states.types';
 
@@ -30,9 +31,8 @@ export const StateRolesModal: FC<StateRolesModalProps> = ({
       onClose();
       toast.success(t('state-detail.alerts.rolesSuccess'));
       onSaved();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.message || t('state-detail.alerts.rolesError'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('state-detail.alerts.rolesError')));
     }
   };
 

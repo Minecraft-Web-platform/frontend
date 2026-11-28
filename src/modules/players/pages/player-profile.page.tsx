@@ -254,8 +254,7 @@ const PlayerProfilePage = () => {
                 <select 
                   className="sort-select"
                   value={sortOrder} 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  onChange={(e) => setSortOrder(e.target.value as any)}
+                  onChange={(e) => setSortOrder(e.target.value as "rarityDesc" | "rarityAsc")}
                 >
                   <option value="rarityDesc">{t('achievements.sortRareFirst')}</option>
                   <option value="rarityAsc">{t('achievements.sortCommonFirst')}</option>

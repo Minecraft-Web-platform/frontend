@@ -1,15 +1,8 @@
-import { FC, useEffect, useState } from 'react';
+import { FC, useState } from 'react';
 import { useNavigate, useParams } from 'react-router';
 import './state-detail.page.scss';
-import {
-  IDiplomacy,
-  IElection,
-  ISettlementType,
-  IState,
-  IStateDecree,
-} from '../../types/states.types';
 import { statesService } from '../../services/states.service';
-import { economyService } from '../../../economy/services/economy.service';
+import { useStateDetail } from '../../hooks/useStatesData';
 import SettlementCard from '../../components/settlement-card/settlement-card.component';
 import DecreesFeed from '../../components/decrees-feed/decrees-feed.component';
 import ElectionsWidget from '../../components/elections-widget/elections-widget.component';
@@ -17,7 +10,7 @@ import DiplomacyBadge from '../../components/diplomacy-badge/diplomacy-badge.com
 import { TerritoriesList } from '../../components/territories-list/TerritoriesList';
 import { useMe } from '../../../../shared/hooks/use-me.hook';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
-import { ICurrency } from '../../../economy/types/economy.types';
+import { getErrorMessage } from '../../../../shared/utils/error.util';
 import '../../../economy/economy-shared.scss';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
 import { EditStateModal } from '../../components/edit-state-modal/EditStateModal';
@@ -28,10 +21,7 @@ import { StateTaxModal } from '../../components/state-modals/StateTaxModal';
 import { StateRolesModal } from '../../components/state-modals/StateRolesModal';
 import { StatePresidentDashboard } from '../../components/state-detail/StatePresidentDashboard';
 import { StateCitizensSection } from '../../components/state-detail/StateCitizensSection';
-import {
-  IStateTreasuryItem,
-  StateTreasurySection,
-} from '../../components/state-detail/StateTreasurySection';
+import { StateTreasurySection } from '../../components/state-detail/StateTreasurySection';
 import { StateCurrenciesSection } from '../../components/state-detail/StateCurrenciesSection';
 import { useTranslation } from 'react-i18next';
 
@@ -52,15 +42,14 @@ const StateDetailPage: FC = () => {
   const { t } = useTranslation('states');
   const toast = useToast();
 
-  const [state, setState] = useState<IState | null>(null);
-  const [decrees, setDecrees] = useState<IStateDecree[]>([]);
-  const [diplomacy, setDiplomacy] = useState<IDiplomacy[]>([]);
-  const [elections, setElections] = useState<IElection[]>([]);
-  const [currencies, setCurrencies] = useState<ICurrency[]>([]);
-  const [treasury, setTreasury] = useState<IStateTreasuryItem[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  const [settlementTypes, setSettlementTypes] = useState<ISettlementType[]>([]);
+  const { data, isLoading: loading, mutate: loadData } = useStateDetail(id);
+  const state = data?.state ?? null;
+  const decrees = data?.decrees ?? [];
+  const diplomacy = data?.diplomacy ?? [];
+  const elections = data?.elections ?? [];
+  const treasury = data?.treasury ?? [];
+  const settlementTypes = data?.settlementTypes ?? [];
+  const currencies = (data?.currencies ?? []).filter((c) => !c.stateId || c.stateId === id);
 
   // President dashboard modals
   const [showCreateSettlementModal, setShowCreateSettlementModal] = useState(false);
@@ -69,54 +58,10 @@ const StateDetailPage: FC = () => {
   const [showTaxModal, setShowTaxModal] = useState(false);
   const [showRolesModal, setShowRolesModal] = useState(false);
   const [showEditStateModal, setShowEditStateModal] = useState(false);
+  const [isDigitizing, setIsDigitizing] = useState(false);
 
   const { data: me } = useMe();
   const currentUsername = me?.username ?? null;
-
-  const loadData = async () => {
-    if (!id) return;
-    setLoading(true);
-    try {
-      const [
-        stateData,
-        decreesData,
-        diplomacyData,
-        electionsData,
-        currenciesData,
-        treasuryData,
-        typesData,
-      ] = await Promise.all([
-        statesService.getStateById(id),
-        statesService.getDecrees(id),
-        statesService.getDiplomacy(id),
-        statesService.getElections('state', id),
-        economyService.getAllCurrencies(),
-        statesService.getStateTreasury(id),
-        statesService.getSettlementTypes(),
-      ]);
-      setState(stateData);
-      setDecrees(decreesData);
-      setDiplomacy(diplomacyData);
-      setElections(electionsData);
-      setTreasury(treasuryData);
-      setSettlementTypes(typesData);
-      setCurrencies(
-        currenciesData.filter(
-          (c) => !c.stateId || c.stateId === id,
-        ),
-      );
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      console.error(err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadData();
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [id]);
 
   const canPublishDecree =
     Boolean(state?.leaderUsername) &&
@@ -134,21 +79,19 @@ const StateDetailPage: FC = () => {
     try {
       await statesService.resignPresident(id);
       await loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error(err);
-      toast.error(err?.response?.data?.message || t('state-detail.alerts.resignError'));
+      toast.error(getErrorMessage(err, t('state-detail.alerts.resignError')));
     }
   };
 
-  const handleEditState = async (data: { name?: string; description?: string; flagUrl?: string; coatOfArmsUrl?: string }) => {
+  const handleEditState = async (editData: { name?: string; description?: string; flagUrl?: string; coatOfArmsUrl?: string }) => {
     if (!id) return;
     try {
-      await statesService.updateState(id, data);
+      await statesService.updateState(id, editData);
       await loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || t('state-detail.alerts.editError'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('state-detail.alerts.editError')));
     }
   };
 
@@ -158,23 +101,22 @@ const StateDetailPage: FC = () => {
     try {
       await statesService.deleteState(id);
       navigate('/states');
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.response?.data?.message || t('state-detail.alerts.archiveError'));
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('state-detail.alerts.archiveError')));
     }
   };
 
   const handleDigitizeTreasury = async () => {
     if (!id || !canPublishDecree) return;
     try {
-      setLoading(true);
+      setIsDigitizing(true);
       const res = await statesService.digitizeTreasury(id);
       toast.success(res.message || t('state-detail.alerts.digitizeSuccess'));
-      loadData();
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(err?.message || t('state-detail.alerts.digitizeError'));
-      setLoading(false);
+      await loadData();
+    } catch (err: unknown) {
+      toast.error(getErrorMessage(err, t('state-detail.alerts.digitizeError')));
+    } finally {
+      setIsDigitizing(false);
     }
   };
 
@@ -182,27 +124,20 @@ const StateDetailPage: FC = () => {
   const handleCreateDecree = async (title: string, content: string) => {
     if (!id) return;
     await statesService.createDecree(id, { title, content });
-    const updated = await statesService.getDecrees(id);
-    setDecrees(updated);
+    await loadData();
   };
 
   const handleVote = async (electionId: string, candidateId: string) => {
     await statesService.voteInElection(electionId, { candidateId });
-    if (id) {
-      const updated = await statesService.getElections('state', id);
-      setElections(updated);
-    }
+    await loadData();
   };
 
   const handleNominate = async (electionId: string, programText: string) => {
     await statesService.nominateCandidate(electionId, { programText });
-    if (id) {
-      const updated = await statesService.getElections('state', id);
-      setElections(updated);
-    }
+    await loadData();
   };
 
-  if (loading) {
+  if (loading || isDigitizing) {
     return (
       <div className="page">
         <Sidebar />

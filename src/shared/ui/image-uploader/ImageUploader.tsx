@@ -1,14 +1,12 @@
 import React, { useState, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { uploadService } from '../../services/upload.service';
+import { getErrorMessage } from '../../utils/error.util';
 import './ImageUploader.scss';
 import { ImageCropperModal } from './ImageCropperModal';
 
-interface ImageUploaderProps {
+interface ImageUploaderBaseProps {
   folder?: string;
-  multiple?: boolean;
-  value?: string | string[];
-  onChange: (urls: string | string[]) => void;
   label?: string;
   maxFiles?: number;
   customUploadFn?: (file: File) => Promise<string>;
@@ -16,17 +14,33 @@ interface ImageUploaderProps {
   aspect?: number;
 }
 
-export const ImageUploader: React.FC<ImageUploaderProps> = ({
-  folder = 'misc',
-  multiple = false,
-  value,
-  onChange,
-  label,
-  maxFiles = 5,
-  customUploadFn,
-  enableCrop = false,
-  aspect,
-}) => {
+interface SingleImageUploaderProps extends ImageUploaderBaseProps {
+  multiple?: false;
+  value?: string;
+  onChange: (url: string) => void;
+}
+
+interface MultiImageUploaderProps extends ImageUploaderBaseProps {
+  multiple: true;
+  value?: string[];
+  onChange: (urls: string[]) => void;
+}
+
+type ImageUploaderProps = SingleImageUploaderProps | MultiImageUploaderProps;
+
+export function ImageUploader(props: SingleImageUploaderProps): React.ReactElement;
+export function ImageUploader(props: MultiImageUploaderProps): React.ReactElement;
+export function ImageUploader(props: ImageUploaderProps): React.ReactElement {
+  const {
+    folder = 'misc',
+    multiple = false,
+    value,
+    label,
+    maxFiles = 5,
+    customUploadFn,
+    enableCrop = false,
+    aspect,
+  } = props;
   const { t } = useTranslation('navigation');
   const [isDragging, setIsDragging] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
@@ -105,14 +119,13 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
         newUrls.push(url);
       }
 
-      if (multiple) {
-        onChange([...urls, ...newUrls]);
+      if (props.multiple) {
+        props.onChange([...urls, ...newUrls]);
       } else {
-        onChange(newUrls[0]);
+        props.onChange(newUrls[0]);
       }
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      setError((err as Error).message || t('uploader.uploadError'));
+    } catch (err: unknown) {
+      setError(getErrorMessage(err, t('uploader.uploadError')));
     } finally {
       setIsUploading(false);
     }
@@ -124,10 +137,10 @@ export const ImageUploader: React.FC<ImageUploaderProps> = ({
   };
 
   const handleRemove = (urlToRemove: string) => {
-    if (multiple) {
-      onChange(urls.filter(url => url !== urlToRemove));
+    if (props.multiple) {
+      props.onChange(urls.filter(url => url !== urlToRemove));
     } else {
-      onChange('');
+      props.onChange('');
     }
   };
 

@@ -36,8 +36,7 @@ const EmailConfirmationPage: FC = () => {
     authService
       .initEmailConfirmation({ email }, accessToken as string)
       .then(() => setStep("code-providing"))
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .catch((e: any) => {
+      .catch((e: unknown) => {
         if (e instanceof AxiosError) {
           setErrorMessage(e.response?.data?.message || t("email-confirmation-page.errors.failedToSend"));
         } else {
@@ -53,8 +52,7 @@ const EmailConfirmationPage: FC = () => {
     authService
       .confirmEmail({ confirmationCode: code }, accessToken as string)
       .then(() => setStep("done"))
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-      .catch((e: any) => {
+      .catch((e: unknown) => {
         if (e instanceof AxiosError) {
           setErrorMessage(e.response?.data?.message || t("email-confirmation-page.errors.invalidCode"));
         } else {

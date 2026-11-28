@@ -1,5 +1,5 @@
-import type { IHttpClient } from "./types";
-import type { IHttpConfig, IMap, IResponse } from "./types";
+import type { AxiosResponse } from "axios";
+import type { IHttpClient, IHttpConfig, IMap, IResponse } from "./types";
 
 const SERVER_URL = import.meta.env.VITE_BACKEND_URL;
 // const SERVER_URL = 'https://backend.com';
@@ -33,7 +33,7 @@ export class HttpService {
 
   public async get<T>(url: string, config?: IHttpConfig): Promise<T> {
     return this.fetchingService
-      .get<IResponse<T>>(this.getFullApiUrl(url), {
+      .get<T>(this.getFullApiUrl(url), {
         ...config,
         headers: {
           ...config?.headers,
@@ -49,7 +49,7 @@ export class HttpService {
   public async post<T, TD>(
     url: string,
     data: TD,
-    config?: IHttpConfig
+    config?: IHttpConfig<TD>
   ): Promise<T> {
     const responseType = config?.responseType ?? "json";
 
@@ -62,7 +62,7 @@ export class HttpService {
 
     if (responseType === "blob") {
       // Blob response
-      const blob = await this.fetchingService.post<Blob, TD>(
+      const blob = await this.fetchingService.post<Blob, AxiosResponse<Blob>, TD>(
         this.getFullApiUrl(url),
         data,
         {
@@ -75,7 +75,7 @@ export class HttpService {
     }
 
     // JSON response
-    const result = await this.fetchingService.post<IResponse<T>, TD>(
+    const result = await this.fetchingService.post<T, IResponse<T>, TD>(
       this.getFullApiUrl(url),
       data,
       {
@@ -91,10 +91,10 @@ export class HttpService {
   public async put<T, TD>(
     url: string,
     data: TD,
-    config?: IHttpConfig
+    config?: IHttpConfig<TD>
   ): Promise<T> {
     return this.fetchingService
-      .put<IResponse<T>, TD>(this.getFullApiUrl(url), data, {
+      .put<T, IResponse<T>, TD>(this.getFullApiUrl(url), data, {
         ...config,
         headers: {
           ...config?.headers,
@@ -110,10 +110,10 @@ export class HttpService {
   public async patch<T, TD>(
     url: string,
     data: TD,
-    config?: IHttpConfig
+    config?: IHttpConfig<TD>
   ): Promise<T> {
     return this.fetchingService
-      .patch<IResponse<T>, TD>(this.getFullApiUrl(url), data, {
+      .patch<T, IResponse<T>, TD>(this.getFullApiUrl(url), data, {
         ...config,
         headers: {
           ...config?.headers,
@@ -128,7 +128,7 @@ export class HttpService {
 
   public async delete<T>(url: string, config?: IHttpConfig): Promise<T> {
     return this.fetchingService
-      .delete<IResponse<T>>(this.getFullApiUrl(url), {
+      .delete<T>(this.getFullApiUrl(url), {
         ...config,
         headers: {
           ...config?.headers,

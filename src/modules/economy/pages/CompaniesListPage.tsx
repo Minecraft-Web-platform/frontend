@@ -1,4 +1,3 @@
-import {  } from 'axios';
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { CompanyCard } from '../components/CompanyCard';
@@ -6,6 +5,7 @@ import Sidebar from '../../../shared/ui/sidebar/sidebar.component';
 import useAuthStore from '../../../store/auth.store';
 import { useMe } from '../../../shared/hooks/use-me.hook';
 import { useToast } from '../../../shared/hooks/use-toast.hook';
+import { getErrorMessage } from '../../../shared/utils/error.util';
 import { profileService } from '../../profile/services/profile.service';
 import { ISettlement } from '../../states';
 import { useAllCompanies, useStates, useCurrencies } from '../hooks/useEconomyData';
@@ -70,8 +70,7 @@ export const CompaniesListPage: React.FC<{ embedded?: boolean }> = ({
       }
       let userStateId = me.stateId || '';
       if (!userStateId && me.settlementId) {
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-        const mySettlement = ctRes.find((c: any) => c.id === me.settlementId);
+        const mySettlement = ctRes.find((c) => c.id === me.settlementId);
         if (mySettlement?.stateId) {
           userStateId = mySettlement.stateId;
         }
@@ -80,9 +79,8 @@ export const CompaniesListPage: React.FC<{ embedded?: boolean }> = ({
       setSettlementsList(ctRes);
 
       setShowCreateModal(true);
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-    } catch (err: any) {
-      toast.error(t('companies.statusCheckError', { error: err?.message || '' }));
+    } catch (err: unknown) {
+      toast.error(t('companies.statusCheckError', { error: getErrorMessage(err, '') }));
     }
   };
 
