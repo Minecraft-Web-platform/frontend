@@ -11,6 +11,7 @@ import CreateNewsModal from "../components/create-news.component";
 
 import { useTranslation } from "react-i18next";
 import { useShallow } from 'zustand/react/shallow';
+import { useToast } from "../../../shared/hooks/use-toast.hook";
 
 
 const NewsPage: FC = () => {
@@ -21,6 +22,7 @@ const NewsPage: FC = () => {
   const navigate = useNavigate();
   const { isAdmin } = useAuthStore(useShallow(state => ({ isAdmin: state.isAdmin })));
   const { t } = useTranslation("news");
+  const toast = useToast();
 
   useEffect(() => {
     newsCategoryService.getAll().then((res) => setCategories(res));
@@ -31,7 +33,7 @@ const NewsPage: FC = () => {
     publish_permission: "all" | "admins"
   ) => {
     if (!isAdmin && publish_permission === "admins") {
-      alert(t("news.errors.accessDenied"));
+      toast.error(t("news.errors.accessDenied"));
 
       return;
     }

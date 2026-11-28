@@ -22,8 +22,6 @@ export const CardsPage: React.FC = () => {
   const [showIssueModal, setShowIssueModal] = useState<boolean>(false);
   const [selectedAccountId, setSelectedAccountId] = useState<string>('');
 
-  const [copyToast, setCopyToast] = useState<string | null>(null);
-
   const loadData = async () => {
     try {
       setLoading(true);
@@ -92,10 +90,7 @@ export const CardsPage: React.FC = () => {
 
   const handleCopy = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
-    setCopyToast(t('cards.copied', { label }));
-    setTimeout(() => {
-      setCopyToast(null);
-    }, 2500);
+    toast.info(t('cards.copied', { label }));
   };
 
   const formatCardNumberFull = (num: string) => {
@@ -134,26 +129,6 @@ export const CardsPage: React.FC = () => {
 
     return (
       <div className="cards-page">
-        {copyToast && (
-          <div
-            style={{
-              position: 'fixed',
-              top: '24px',
-              right: '24px',
-              background: '#0f172a',
-              color: '#ffffff',
-              padding: '12px 20px',
-              borderRadius: '12px',
-              boxShadow: '0 10px 25px rgba(0,0,0,0.2)',
-              zIndex: 9999,
-              fontWeight: 600,
-              fontSize: '14px',
-            }}
-          >
-            ✅ {copyToast}
-          </div>
-        )}
-
         <div className="cards-page__detail">
           <div className="back-nav">
             <button onClick={() => setSearchParams({ tab: 'cards' })}>

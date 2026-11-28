@@ -2,9 +2,11 @@ import { FC, useEffect } from "react";
 import "./landing.page.scss";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
+import { useToast } from "../../shared/hooks/use-toast.hook";
 
 const LandingPage: FC = () => {
   const { t } = useTranslation("landing-page");
+  const toast = useToast();
 
   useEffect(() => {
     const descriptionText =
@@ -21,7 +23,7 @@ const LandingPage: FC = () => {
 
   const copyIP = () => {
     navigator.clipboard.writeText("mc.khroniki-kraya.com");
-    alert(t("footer.copied"));
+    toast.info(t("footer.copied"));
   };
 
   return (

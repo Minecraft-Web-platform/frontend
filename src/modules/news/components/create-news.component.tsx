@@ -1,4 +1,3 @@
-import {  } from 'axios';
 import { FC, useEffect, useState } from "react";
 import "./create-news.category.scss";
 import Input from "../../../shared/ui/input/input.component";
@@ -8,6 +7,7 @@ import { NewsBlock } from "../types/news-block.type";
 import Button from "../../../shared/ui/button/button.component";
 import { ImageUploader } from "../../../shared/ui/image-uploader/ImageUploader";
 import { useTranslation } from "react-i18next";
+import { useToast } from "../../../shared/hooks/use-toast.hook";
 
 type Props = {
   closeModal: () => void;
@@ -16,6 +16,7 @@ type Props = {
 
 const CreateNewsModal: FC<Props> = ({ closeModal, categoryId }) => {
   const { t } = useTranslation("news");
+  const toast = useToast();
   const [newsTitle, setNewsTitle] = useState("");
   const [categoryName, setCategoryName] = useState(t("news.loading"));
   const [blocks, setBlocks] = useState<NewsBlock[]>([]);
@@ -55,7 +56,7 @@ const CreateNewsModal: FC<Props> = ({ closeModal, categoryId }) => {
   // customUploadFn is inline
   const handleSubmit = async () => {
     if (!newsTitle.trim() || blocks.length === 0) {
-      alert(t("news.createNews.noContentAlert"));
+      toast.warning(t("news.createNews.noContentAlert"));
       return;
     }
 
@@ -74,7 +75,7 @@ const CreateNewsModal: FC<Props> = ({ closeModal, categoryId }) => {
       setShowSuccess(true);
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(t("news.createNews.errorAlert"));
+      toast.error(t("news.createNews.errorAlert"));
       console.error(err);
     } finally {
       setIsSubmitting(false);

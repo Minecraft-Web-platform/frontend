@@ -6,11 +6,13 @@ import Button from "../../../shared/ui/button/button.component";
 import { modsService } from "../services/mods.service";
 import { ModType } from "../types/mod.type";
 import { MoonLoader, PropagateLoader } from "react-spinners";
+import { useToast } from "../../../shared/hooks/use-toast.hook";
 
 type ModWithState = ModType & { isChoosed: boolean };
 
 const ModBuilder: FC = () => {
   const { t } = useTranslation('download-page');
+  const toast = useToast();
 
   const [mods, setMods] = useState<ModWithState[]>([]);
   const [loadingModPack, setLoadingModPack] = useState(false);
@@ -63,7 +65,7 @@ const ModBuilder: FC = () => {
       URL.revokeObjectURL(url);
     } catch (err: unknown) {
       console.error("Error downloading modpack:", err);
-      alert(t('errors.http.internal-error'));
+      toast.error(t('errors.http.internal-error'));
     } finally {
       setLoadingModPack(false);
     }

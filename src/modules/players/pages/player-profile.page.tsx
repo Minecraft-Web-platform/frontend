@@ -14,6 +14,7 @@ import { IUserAchievement } from "../../achievements/types/achievements.types";
 import { ICompany } from "../../economy/types/economy.types";
 import useAuthStore from "../../../store/auth.store";
 import { useTranslation } from "react-i18next";
+import { useToast } from "../../../shared/hooks/use-toast.hook";
 import { normalizePlayerDate } from "../utils/format-date.util";
 
 const generateGradient = (name: string) => {
@@ -39,6 +40,7 @@ const PlayerProfilePage = () => {
 
   const isAdmin = useAuthStore(state => state.isAdmin);
   const { t } = useTranslation('player-profile');
+  const toast = useToast();
 
   // Load player info
   useEffect(() => {
@@ -356,7 +358,7 @@ const PlayerProfilePage = () => {
                       setModalState("none");
                       setBanReasonInput("");
                     } catch {
-                      alert(t('modal.banError'));
+                      toast.error(t('modal.banError'));
                     }
                   }}>{t('modal.ban')}</button>
                 </div>
@@ -374,7 +376,7 @@ const PlayerProfilePage = () => {
                       setPlayer(updatedPlayer);
                       setModalState("none");
                     } catch {
-                      alert(t('modal.unbanError'));
+                      toast.error(t('modal.unbanError'));
                     }
                   }}>{t('modal.unban')}</button>
                 </div>

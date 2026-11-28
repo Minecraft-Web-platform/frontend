@@ -15,12 +15,14 @@ import AchievementsBlock from "../components/achievements-block/achievements-blo
 import { achievementsService } from "../../achievements/services/achievements.service";
 import { useTranslation } from "react-i18next";
 import { useShallow } from 'zustand/react/shallow';
+import { useToast } from "../../../shared/hooks/use-toast.hook";
 
 
 const Profile: FC = () => {
   const { accessToken, logout, setRoleInfo, setBanInfo } = useAuthStore(useShallow(state => ({ accessToken: state.accessToken, logout: state.logout, setRoleInfo: state.setRoleInfo, setBanInfo: state.setBanInfo })));
   const navigate = useNavigate();
   const { t } = useTranslation('profile');
+  const toast = useToast();
 
   const { data: info, isLoading: loading, mutate } = useMe({
     onSuccess: (data) => {
@@ -138,7 +140,7 @@ const Profile: FC = () => {
                   <Button
                     callback={() => {
                       navigator.clipboard.writeText(info?.uuid || "");
-                      alert(t("profile-page.copied"));
+                      toast.info(t("profile-page.copied"));
                     }}
                     style={{ width: "48px", height: "48px", minWidth: "48px" }}
                   >

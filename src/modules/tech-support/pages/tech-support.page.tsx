@@ -2,6 +2,7 @@ import { serverService } from "../../../shared/services/server.service";
 import { FC, FormEvent, useEffect, useState } from "react";
 import { useNavigate } from "react-router";
 import { useMe } from "../../../shared/hooks/use-me.hook";
+import { useToast } from "../../../shared/hooks/use-toast.hook";
 import "./tech-support.page.scss";
 
 import Sidebar from "../../../shared/ui/sidebar/sidebar.component";
@@ -34,6 +35,7 @@ const TechSupportPage: FC = () => {
   const [isAdmin, setIsAdmin] = useState<boolean>(false);
   const [pendingTypes, setPendingTypes] = useState<ISettlementType[]>([]);
   const { t } = useTranslation("tech-support-page");
+  const toast = useToast();
   const { data: me, isLoading } = useMe();
   
   const faqs = t("faqItems", { returnObjects: true }) as { q: string; a: string }[];
@@ -93,11 +95,11 @@ const TechSupportPage: FC = () => {
   const handleModerateType = async (id: string, isApproved: boolean) => {
     try {
       await statesService.moderateSettlementType(id, isApproved);
-      alert(isApproved ? t("alerts.approved") : t("alerts.rejected"));
+      toast.success(isApproved ? t("alerts.approved") : t("alerts.rejected"));
       loadPendingTypes();
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
     } catch (err: any) {
-      alert(err?.response?.data?.message || err?.message || t("alerts.errorModeration"));
+      toast.error(err?.response?.data?.message || err?.message || t("alerts.errorModeration"));
     }
   };
 
@@ -213,7 +215,7 @@ const TechSupportPage: FC = () => {
                         const selectedFiles = Array.from(e.target.files || []);
                         const validFiles = selectedFiles.filter(f => f.size <= 5 * 1024 * 1024);
                         if (validFiles.length < selectedFiles.length) {
-                          alert(t("alerts.fileSizeExceeded"));
+                          toast.warning(t("alerts.fileSizeExceeded"));
                         }
                         setFiles(validFiles.slice(0, 3));
                       }}
