@@ -7,6 +7,7 @@ import { ImageUploader } from '../../../../shared/ui/image-uploader/ImageUploade
 import { MapColorPicker } from '../../components/map-color-picker/MapColorPicker';
 import useAuthStore from '../../../../store/auth.store';
 import Sidebar from '../../../../shared/ui/sidebar/sidebar.component';
+import { useMe } from '../../../../shared/hooks/use-me.hook';
 import { useToast } from '../../../../shared/hooks/use-toast.hook';
 import { getErrorMessage } from '../../../../shared/utils/error.util';
 import { useTranslation } from 'react-i18next';
@@ -30,8 +31,21 @@ const StatesListPage: FC = () => {
   const [creating, setCreating] = useState(false);
 
   const { isAuthenticated } = useAuthStore(useShallow(state => ({ isAuthenticated: state.isAuthenticated })));
+  const { data: me } = useMe();
   const { t } = useTranslation('states');
   const toast = useToast();
+
+  const alreadyLeadsActiveState = Boolean(
+    me?.username &&
+      states.some(
+        (s) => !s.isArchived && s.leaderUsername?.toLowerCase() === me.username.toLowerCase(),
+      ),
+  );
+  const alreadyHasCitizenship = Boolean(
+    (me?.stateId && states.some((s) => s.id === me.stateId && !s.isArchived)) ||
+      me?.settlementId,
+  );
+  const canCreateState = isAuthenticated && !alreadyLeadsActiveState && !alreadyHasCitizenship;
 
   const handleCreateState = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -98,7 +112,10 @@ const StatesListPage: FC = () => {
               {isAuthenticated && (
                 <button
                   className="states-list-page__create-btn"
-                  onClick={() => setShowCreateModal(true)}
+                  disabled={!canCreateState}
+                  title={!canCreateState ? t('states-list.controls.alreadyInStateHint') : undefined}
+                  style={!canCreateState ? { opacity: 0.55, cursor: 'not-allowed' } : undefined}
+                  onClick={() => canCreateState && setShowCreateModal(true)}
                 >
                   {t('states-list.controls.create')}
                 </button>
@@ -142,7 +159,7 @@ const StatesListPage: FC = () => {
                     >
                       {t('states-list.empty.resetSearch')}
                     </button>
-                  ) : isAuthenticated && (
+                  ) : canCreateState && (
                     <button
                       type="button"
                       className="states-list-page__empty-action-btn"

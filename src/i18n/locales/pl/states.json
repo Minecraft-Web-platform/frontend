@@ -6,7 +6,8 @@
     },
     "controls": {
       "search": "🔍 Szukaj państwa...",
-      "create": "+ Załóż państwo"
+      "create": "+ Załóż państwo",
+      "alreadyInStateHint": "Jeden gracz może rządzić lub należeć tylko do jednego aktywnego państwa"
     },
     "empty": {
       "loading": "Wczytywanie państw...",

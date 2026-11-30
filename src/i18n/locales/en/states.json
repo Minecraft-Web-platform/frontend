@@ -6,7 +6,8 @@
         },
         "controls": {
             "search": "🔍 Search state...",
-            "create": "+ Create State"
+            "create": "+ Create State",
+            "alreadyInStateHint": "A player can only lead or belong to one active state"
         },
         "empty": {
             "loading": "Loading states...",

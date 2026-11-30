@@ -6,7 +6,8 @@
     },
     "controls": {
       "search": "🔍 Davlatni qidirish...",
-      "create": "+ Davlat yaratish"
+      "create": "+ Davlat yaratish",
+      "alreadyInStateHint": "Bir o'yinchi faqat bitta faol davlatni boshqarishi yoki uning fuqarosi bo'lishi mumkin"
     },
     "empty": {
       "loading": "Davlatlar yuklanmoqda...",
